@@ -40,8 +40,6 @@ Les données utilisées ne sont pas cliniques mais issues de **simulations numé
 
 ## 🛠 Choix des langages et packages
 
-## 🛠 Choix des langages et packages
-
 **Langage principal :** R
 
 *   **tidyverse :** Suite d'outils incontournable (dplyr, readr) pour la manipulation et le nettoyage des données.
@@ -87,5 +85,5 @@ gantt
     Problème Inverse (Machine Learning)        :         m3, after m2, 4d
 
     section Finalisation
-    Rédaction du Rapport                       :         doc1, after m3, 5d# M1-SSD-Modelisation-Sanguine
-Exploration du lien entre les propriétés des globules rouges et le signal mesuré dans les analyseurs sanguins - Projet M1 SSD
+    Rédaction du Rapport                       :         doc1, after m3, 5d  ``` 
+                                                                                               
