@@ -1,0 +1,264 @@
+---
+title: "Analyse Exploratoire"
+author: "KevinRoseverlt"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+# =============================================================================
+# Objectif : Analyse exhaustive (Distributions, Corrélations Croisées, Factoshiny)
+# =============================================================================
+
+```{r, warning=FALSE, message=FALSE}
+
+# 1. Chargement des librairies
+library(tidyverse)
+library(ggcorrplot)
+library(FactoMineR)
+library(Factoshiny) # Pour l'interface interactive
+```
+
+
+```{r}
+# 2. Chargement et Préparation
+setwd("~/M1-SSD-Modelisation-Sanguine")
+df <- read_csv("data/dataset.csv")
+
+# Séparation et Nettoyage
+# On définit qui est qui pour faciliter les graphiques
+vars_input <- df[, c("viscosity_ratio", "shear_modulus","reduced_volume","offplan_orientation", "membrane_viscosity","radius")]
+vars_output <- df[, c("f", "h", "pp", "rw", "wr")]
+
+# Création du dataframe propre (sans texte)
+df_clean <- read_csv("data/dataset.csv") %>%
+  select(-Directory, -NO)
+```
+# -----------------------------------------------------------------------------
+# 2. Les indicateurs d'analyse de base
+# -----------------------------------------------------------------------------
+
+```{r}
+attributes(df_clean)
+```
+
+
+```{r}
+head(vars_input)
+head(vars_output)
+# On sélectionne les colonnes dans 'df' grâce à la liste des noms
+  
+print("--- Résumé Statistique des ENTRÉES ---")
+summary(vars_input) 
+ 
+print("--- Résumé Statistique des SORTIES ---")
+summary(vars_output)
+ 
+```
+
+
+# -----------------------------------------------------------------------------
+# 3. HISTOGRAMMES DES ENTRÉES (Tous sur une page)
+# -----------------------------------------------------------------------------
+
+```{r}
+
+# On transforme le tableau pour l'affichage (Format Long)
+ df_inputs_long <- vars_input %>% 
+  pivot_longer(cols = everything(), names_to = "Variable", values_to = "Valeur")
+
+plot_inputs <- ggplot(df_inputs_long, aes(x = Valeur)) +
+  geom_histogram(bins = 30, fill = "#4E79A7", color = "white") +
+  facet_wrap(~ Variable, scales = "free") + # "free" permet à chaque graphe d'avoir sa propre échelle
+  labs(title = "Distribution des 6 Variables d'ENTRÉE (Paramètres Physiques)",
+       y = "Nombre de simulations", x = "") +
+  theme_minimal()
+
+print(plot_inputs)
+```
+
+
+
+# -----------------------------------------------------------------------------
+# 4. HISTOGRAMMES DES SORTIES (Tous sur une page)
+# -----------------------------------------------------------------------------
+
+```{r}
+
+ df_outputs_long <- vars_output %>% 
+  pivot_longer(cols = everything(), names_to = "Variable", values_to = "Valeur")
+
+plot_outputs <- ggplot(df_outputs_long, aes(x = Valeur)) +
+  geom_histogram(bins = 30, fill = "#E15759", color = "white") +
+  facet_wrap(~ Variable, scales = "free") +
+  labs(title = "Distribution des 5 Variables de SORTIE (Signal)",
+       y = "Nombre de simulations", x = "") +
+  theme_minimal()
+
+print(plot_outputs)
+```
+
+
+# -----------------------------------------------------------------------------
+# 5. MATRICES DE CORRÉLATION (Pearson vs Spearman)
+# -----------------------------------------------------------------------------
+```{r}
+# A. PEARSON (Linéaire)
+# C'est ce qu'on a fait avant. Mesure les liens de type ligne droite.
+corr_pearson <- cor(df_clean, method = "pearson")
+
+p_pearson <- ggcorrplot(corr_pearson, method = "square", type = "lower", 
+           lab = TRUE, lab_size = 3, title = "Corrélation de PEARSON (Linéaire)",
+           colors = c("#E46726", "white", "#6D9EC1"))
+print(p_pearson)
+
+# B. SPEARMAN (Monotone / Rang)
+# C'est nouveau ! Mesure si les variables "montent ensemble" même si ce n'est pas une ligne droite.
+# Très utile si la relation est courbe.
+corr_spearman <- cor(df_clean, method = "spearman")
+
+p_spearman <- ggcorrplot(corr_spearman, method = "square", type = "lower", 
+           lab = TRUE, lab_size = 3, title = "Corrélation de SPEARMAN (Rang)",
+           colors = c("#E46726", "white", "#6D9EC1"))
+print(p_spearman)
+```
+
+
+# -----------------------------------------------------------------------------
+# 6. NUAGES DE POINTS : ENTRÉES vs CIBLE PRINCIPALE (f)
+# -----------------------------------------------------------------------------
+
+```{r}
+
+# On veut voir comment CHAQUE entrée influence 'f'
+# On colorie par l'orientation car on sait que c'est important
+ df_scatter <- vars_input %>%
+  # On garde une copie de l'orientation pour la couleur, car la colonne originale 
+  # va être "mélangée" dans le pivot_longer si elle fait partie des inputs.
+   mutate(f = vars_output$f) %>%   # On ajoute la colonne f
+  pivot_longer(cols = -f,         # On pivote toutes les colonnes SAUF f
+               names_to = "Entree", 
+               values_to = "Valeur_Input")
+
+# Maintenant, Color_Ref a bien la bonne taille (13662 lignes)
+plot_scatter <- ggplot(df_scatter, aes(x = Valeur_Input, y = f, )) +
+  geom_point(alpha = 0.5, size = 1) + # Ajouter la droite de régression linéaire
+  geom_smooth(method = "lm", se = FALSE, color = "red", linewidth = 0.8) +
+  scale_color_viridis_c(option = "magma") +
+  facet_wrap(~ Entree, scales = "free_x") +
+  labs(title = "Influence de chaque Entrée sur le Signal f",
+       subtitle = "La couleur de reference",
+       y = "Amplitude du Signal (f)", x = "Valeur de l'Entrée") +
+  theme_minimal()
+
+print(plot_scatter)
+```
+
+
+```{r}
+ library(tidyverse)
+
+# 1. On sélectionne les sorties qu'on veut analyser (tout sauf 'f')
+sorties_a_voir <- vars_output %>% select(-f)
+
+# 2. On lance une boucle : Pour chaque colonne de sortie...
+for (nom_sortie in names(sorties_a_voir)) {
+  
+  # A. On prépare les données pour CETTE sortie précise
+  # On colle les entrées avec la sortie en cours (ex: "h")
+  data_temp <- vars_input %>%
+    mutate(Sortie_Cible = sorties_a_voir[[nom_sortie]]) %>%
+    pivot_longer(cols = -Sortie_Cible, 
+                 names_to = "Entree", 
+                 values_to = "Valeur_Input")
+  
+  # B. On construit le graphique
+  p <- ggplot(data_temp, aes(x = Valeur_Input, y = Sortie_Cible)) +
+    geom_point(color = "#4E79A7", alpha = 0.3, size = 1) + # Points bleus
+    geom_smooth(method = "lm", color = "red", se = FALSE) + # Ligne rouge
+    facet_wrap(~ Entree, scales = "free_x") + # 6 petits graphes par page
+    labs(
+      title = paste("Analyse de la Sortie :", nom_sortie),
+      subtitle = paste("Influence des 6 paramètres physiques sur", nom_sortie),
+      y = paste("Valeur de", nom_sortie),
+      x = "Paramètres d'Entrée"
+    ) +
+    theme_minimal() +
+    theme(plot.title = element_text(face = "bold", size = 14))
+  
+  # C. On force l'affichage
+  print(p)
+  
+  # Petit message dans la console pour suivre
+  message(paste("Graphique pour", nom_sortie, "généré !"))
+}
+```
+
+
+```{r}
+library(broom)
+library(tidyr)
+
+# Créer une fonction d'analyse complète
+analyser_relations <- function(df_scatter) {
+  resultats <- df_scatter %>%
+    group_by(Entree) %>%
+    do({
+      modele <- lm(f ~ Valeur_Input, data = .)
+      # Extraire différentes mesures
+      glance_stats <- glance(modele)  # R², p-value globale
+      tidy_coef <- tidy(modele)       # Coefficients détaillés
+      
+      # Combiner les résultats
+      data.frame(
+        R2 = glance_stats$r.squared,
+        R2_ajuste = glance_stats$adj.r.squared,
+        p_value_globale = glance_stats$p.value,
+        pente = tidy_coef$estimate[tidy_coef$term == "Valeur_Input"],
+        p_value_pente = tidy_coef$p.value[tidy_coef$term == "Valeur_Input"],
+        erreur_standard = glance_stats$sigma,
+        observations = nrow(.)
+      )
+    }) %>%
+    ungroup() %>%
+    arrange(desc(R2))  # Trier par R² décroissant
+  
+  return(resultats)
+}
+
+# Appliquer l'analyse
+analyse <- analyser_relations(df_scatter)
+print(analyse)
+
+# Visualisation des résultats
+library(ggplot2)
+
+ggplot(analyse, aes(x = reorder(Entree, R2), y = R2)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(title = "Qualité des régressions linéaires par variable",
+       x = "Variable d'entrée", 
+       y = "R² (Coefficient de détermination)") +
+  theme_minimal() +
+  geom_hline(yintercept = 0.5, linetype = "dashed", color = "red") +
+  annotate("text", x = 1, y = 0.52, label = "Seuil R² = 0.5", 
+           color = "red", hjust = 0)
+```
+
+
+ 
+
+
+# -----------------------------------------------------------------------------
+# 7. ACP INTERACTIVE AVEC FACTOSHINY
+# -----------------------------------------------------------------------------
+
+```{r}
+
+#res.shiny <- Factoshiny(df_clean)
+
+```
+

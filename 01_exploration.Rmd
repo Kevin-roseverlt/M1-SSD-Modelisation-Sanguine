@@ -1,0 +1,224 @@
+---
+title: "Exploration"
+author: "kevinRoseverlt"
+output:
+  pdf_document: 
+     latex_engine: xelatex
+---
+
+CE QU'IL FAUT SAVOIR : LA THÉORIE DE COULTER
+
+L'augmentation de la résistance est directement proportionnelle au VOLUME de la particule qui passe.
+
+```{r}
+if (!require("tidyverse"))install.packages("tidyverse")
+if (!require("ggcorrplot")) install.packages("ggcorrplot")
+
+library(tidyverse)
+library(ggcorrplot)
+
+setwd("~/M1-SSD-Modelisation-Sanguine/data")
+
+# ---------------------------------------------------------
+          ###   OBJECTIF 1 ###
+# ---------------------------------------------------------
+
+
+# ---------------------------------------------------------
+###  Analyse Univarié et Bivariée
+# ---------------------------------------------------------
+
+cimd <- read_csv("dataset.csv") %>%
+  select(-Directory, -NO)
+head(cimd)
+summary(cimd)
+
+# ---------------------------------------------------------
+#  Histogramme du Volume des GR (reduced_volume)
+# ---------------------------------------------------------
+
+plot_hist <- ggplot(cimd, aes(x = reduced_volume)) +
+  geom_histogram(bins = 30, fill = "#4E79A7", color = "white", alpha = 0.8) +
+  labs(
+    title = "Distribution des Volumes Réduits",
+    subtitle = "Majorité des globules autour de 0.9-1.0 (sphériques) ?",
+    x = "Volume Réduit (reduced_volume)",
+    y = "Nombre de simulations"
+  ) +
+  theme_minimal()
+
+print(plot_hist)
+```
+
+La distribution n'est pas continue ni en forme de cloche (Gaussienne). Elle a une forme de "peigne" avec des pics distincts et des trous entre les valeurs. La majorité des données se situe entre 0.60 et 0.80, avec un pic isolé vers 0.95.Cette forme confirme que les données proviennent d'un Plan d'Expérience (Design of Experiments) simulé.
+Le jeu de données n'est pas équilibré. Il y a une sur-représentation des volumes "moyens" (0.6-0.8) par rapport aux extrêmes.
+Les données contiennent beaucoup de globules de forme "normale" ou légèrement déformés (les pics entre 0.6 et 0.8), et un petit groupe de globules presque sphériques (le pic à droite vers 0.95).
+```{r}
+# ---------------------------------------------------------
+# Histogramme de la variable cible 'f'
+# ---------------------------------------------------------
+
+plot_hist_f <- ggplot(cimd, aes(x = f)) +
+  geom_histogram(bins = 30, fill = "#E15759", color = "white", alpha = 0.8) +
+  labs(
+    title = "Distribution du Signal Électrique (f)",
+    subtitle = "C'est la variable 'Output' que l'on cherchera à prédire",
+    x = "Amplitude du Signal (f en %)",
+    y = "Nombre de simulations"
+  ) +
+  theme_minimal()
+
+print(plot_hist_f)
+```
+ 
+ La majorité des simulations donnent un signal faible, autour de 25-28 %. La courbe s'étale longuement vers la droite (jusqu'à 70 %), mais ces valeurs sont beaucoup plus rares.On parle d'une distribution biaisée à droite (right-skewed).  l'orientation des cellules a tendance à "écraser" le signal vers le bas. 
+
+```{r}
+# ---------------------------------------------------------
+# Nuage de points Volume vs Signal (f)
+# Colorié par l'orientation (offplan_orientation)
+# ---------------------------------------------------------
+# Le mail de ton prof dit : "Comprendre le lien inputs -> f"
+
+plot_scatter <- ggplot(cimd, aes(x = reduced_volume, y = f, color = offplan_orientation)) +
+  geom_point(alpha = 0.6, size = 2) +
+  scale_color_viridis_c(option = "magma") + # Jolie palette de couleurs
+  labs(
+    title = "Lien entre Volume et Signal (f)",
+    subtitle = "La couleur indique l'orientation du globule",
+    x = "Volume Réduit (Input)",
+    y = "Amplitude du Signal f (Output)"
+  ) +
+  theme_minimal()
+
+print(plot_scatter)
+```
+
+À gauche (Volume faible ≈0.6) : Les points sont très dispersés verticalement (le signal f varie de 20 à 70).À droite (Volume fort ≈0.95) : Les points convergent. La dispersion est quasi nulle.
+Couleur : Il y a un gradient vertical clair. Pour un même volume, les points foncés (Orientation 0) sont en haut, les points clairs/oranges (Orientation élevée) sont en bas.
+Il est impossible de prédire f en connaissant seulement le Volume. Il faut connaître le couple (Volume, Orientation).
+L'effet d'Orientation : Un globule plat (v=0.6) qui passe "de face" (Orientation 0) bloque beaucoup le courant →Gros signal (f élevé). Le même globule qui passe "de profil" (Orientation > 0) bloque peu le courant → Petit signal (f faible).
+L'effet Sphère : À v=0.95, le globule est une boule. Qu'on tourne une boule dans tous les sens, elle présente toujours la même surface. C'est pour ça que l'orientation ne change plus rien au signal (convergence à droite).
+Conclusion cruciale : Si on ne connaît que le volume (l'axe X), on est incapable de prédire le signal f avec précision. Il y a trop de bruit. L'hypothèse "Amplitude = Volume" est mise en échec ici.Il faudra intégrer l'orientation (et sans doute la trajectoire) dans ce modèle pour bien prédire f.
+
+```{r}
+# ---------------------------------------------------------
+# Matrice de Corrélation (Heatmap)
+# ---------------------------------------------------------
+
+# Calcul de la corrélation
+matrice_corr <- cor(cimd, use = "complete.obs")
+
+# Affichage graphique
+plot_corr <- ggcorrplot(matrice_corr, 
+                        method = "square", 
+                        type = "lower", 
+                        lab = TRUE, 
+                        lab_size = 3, 
+                        colors = c("#E46726", "white", "#6D9EC1"),
+                        title = "Matrice de Corrélation : Qui influence f ?",
+                        tl.cex = 10) # Taille du texte
+
+print(plot_corr)
+
+
+```
+
+L'analyse statistique démontre une rupture du principe de Coulter classique sur ce jeu de données simulées.
+
+Le Volume prédit mal le Signal (f) : La corrélation est faible et brouillée par l'orientation de la cellule.
+Le Signal (f) ne permet pas de prédire le Volume : Il est impossible de remonter au rayon de la cellule en utilisant uniquement l'amplitude maximale du signal.
+Cependant, d'autres métriques du signal (comme pp ou rw) s'avèrent être d'excellents prédicteurs, ouvrant la voie à une résolution du problème.
+L'orientation est le facteur dominant qui perturbe le signal (facteur de confusion).
+
+```{r}
+# -----------------------------------------------------------------------------
+### Réaliser l'Analyse en Composantes Principales (ACP) Globale
+# -----------------------------------------------------------------------------
+
+# 1. Installation et Chargement des "Outils"
+# FactoMineR : Le moteur de calcul (créé par des chercheurs français)
+# factoextra : Pour faire de beaux graphiques à partir des résultats
+if (!require("FactoMineR")) install.packages("FactoMineR")
+if (!require("factoextra")) install.packages("factoextra")
+
+library(FactoMineR)
+library(factoextra)
+
+ 
+# -----------------------------------------------------------------------------
+# 2. Le Calcul de l'ACP (La commande la plus importante)
+# -----------------------------------------------------------------------------
+res.pca <- PCA(cimd, 
+               scale.unit = TRUE,  # TRES IMPORTANT : Centrer-Réduire
+               graph = FALSE)      # On n'affiche pas les graphes moches par défaut
+
+
+# -----------------------------------------------------------------------------
+# 3. Visualisation 1 : L'Éboulis des Valeurs Propres (Scree Plot)
+# -----------------------------------------------------------------------------
+# Sert à voir combien d'axes (dimensions) résument l'information.
+plot_eig <- fviz_eig(res.pca, addlabels = TRUE, ylim = c(0, 50)) +
+  labs(title = "Combien d'inertie est expliquée par chaque axe ?")
+
+print(plot_eig)
+```
+L'Axe 1 explique 26.6% et l'Axe 2 explique 23.9%.
+
+Le plan principal (Dim1 x Dim2) explique 50.5% de l'information totale.
+Le phénomène est complexe et multidimensionnel. Une projection en 2D capture la moitié de la variabilité, mais des interactions non-linéaires ou d'autres facteurs (Axe 3, 4...) restent cachés.
+
+
+```{r}
+# -----------------------------------------------------------------------------
+# 4. Visualisation 2 : Le Cercle des Corrélations (Variables)
+# -----------------------------------------------------------------------------
+# Sert à voir les liens entre Entrées et Sorties (Angles).
+plot_var <- fviz_pca_var(res.pca,
+                         col.var = "cos2", # Couleur selon la qualité de représentation
+                         gradient.cols = c("#00AFBB", "#E7B800", "#FC4E07"),
+                         repel = TRUE,     # Évite que les textes se chevauchent
+                         title = "Cercle des Corrélations (Variables)"
+)
+
+print(plot_var)
+```
+
+Orthogonalité (90°) : Le vecteur radius (Taille) est perpendiculaire au vecteur f (Signal Max). Cela confirme visuellement leur indépendance linéaire dans ce plan: l'amplitude f ne porte pas d'information sur la taille.
+
+Colinéarité (0°) : Le vecteur radius est aligné avec rw. Ils sont redondants (portent la même info).
+
+Opposition (180°) : Le vecteur f est opposé à orientation.
+
+Sens des Axes (Variables Latentes) :
+Axe 1 (Horizontal) : Axe de la Géométrie/Taille (piloté par radius, pp, rw).
+Axe 2 (Vertical) : Axe de la Position/Orientation (piloté par orientation, f, wr).
+
+```{r}
+# -----------------------------------------------------------------------------
+# 5. Visualisation 3 : Le Plan des Individus (Observations)
+# -----------------------------------------------------------------------------
+# On projette chaque simulation sur le plan.
+# On colorie par "offplan_orientation" pour voir l'effet de la trajectoire/angle.
+
+plot_ind <- fviz_pca_ind(res.pca,
+                         geom.ind = "point", # On met des points, pas du texte (trop chargé)
+                         col.ind = cimd$offplan_orientation, # Colorier par l'Orientation
+                         gradient.cols = c("blue", "white", "red"),
+                         alpha.ind = 0.7,    # Transparence
+                         title = "Plan des Individus (Colorié par Orientation)"
+) +
+  labs(color = "Orientation") # Légende propre
+
+print(plot_ind)
+
+```
+
+Coloration : On observe un dégradé de couleur vertical net.
+
+Bas du graphe : Points bleus (Orientation faible / Face).
+
+Haut du graphe : Points rouges (Orientation forte / Profil).
+
+Conclusion : L'ACP a réussi à discriminer les trajectoires. L'axe vertical (Dim2) correspond physiquement à l'angle d'incidence de la cellule dans le capteur. Cela valide que la variabilité du signal f (qui projette aussi sur cet axe vertical) est majoritairement due à l'orientation et non à la taille.
+

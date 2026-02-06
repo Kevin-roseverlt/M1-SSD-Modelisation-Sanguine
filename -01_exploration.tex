@@ -1,0 +1,509 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={01\_exploration},
+  pdfauthor={kevinRoseverlt},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{01\_exploration}
+\author{kevinRoseverlt}
+\date{}
+
+\begin{document}
+\maketitle
+
+CE QU'IL FAUT SAVOIR : LA THÉORIE DE COULTER
+
+L'augmentation de la résistance est directement proportionnelle au
+VOLUME de la particule qui passe.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ControlFlowTok{if}\NormalTok{ (}\SpecialCharTok{!}\FunctionTok{require}\NormalTok{(}\StringTok{"tidyverse"}\NormalTok{))}\FunctionTok{install.packages}\NormalTok{(}\StringTok{"tidyverse"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Loading required package: tidyverse
+\end{verbatim}
+
+\begin{verbatim}
+## -- Attaching core tidyverse packages ------------------------ tidyverse 2.0.0 --
+## v dplyr     1.1.4     v readr     2.1.6
+## v forcats   1.0.1     v stringr   1.6.0
+## v ggplot2   4.0.1     v tibble    3.3.0
+## v lubridate 1.9.4     v tidyr     1.3.1
+## v purrr     1.2.0     
+## -- Conflicts ------------------------------------------ tidyverse_conflicts() --
+## x dplyr::filter() masks stats::filter()
+## x dplyr::lag()    masks stats::lag()
+## i Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ControlFlowTok{if}\NormalTok{ (}\SpecialCharTok{!}\FunctionTok{require}\NormalTok{(}\StringTok{"ggcorrplot"}\NormalTok{)) }\FunctionTok{install.packages}\NormalTok{(}\StringTok{"ggcorrplot"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Loading required package: ggcorrplot
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(tidyverse)}
+\FunctionTok{library}\NormalTok{(ggcorrplot)}
+
+\FunctionTok{setwd}\NormalTok{(}\StringTok{"\textasciitilde{}/M1{-}SSD{-}Modelisation{-}Sanguine/data"}\NormalTok{)}
+
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+          \DocumentationTok{\#\#\#   OBJECTIF 1 }\AlertTok{\#\#\#}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+
+
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\DocumentationTok{\#\#\#  Analyse Univarié et Bivariée}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+
+\NormalTok{cimd }\OtherTok{\textless{}{-}} \FunctionTok{read\_csv}\NormalTok{(}\StringTok{"dataset.csv"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{select}\NormalTok{(}\SpecialCharTok{{-}}\NormalTok{Directory, }\SpecialCharTok{{-}}\NormalTok{NO)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Rows: 2277 Columns: 13
+## -- Column specification --------------------------------------------------------
+## Delimiter: ","
+## chr  (1): Directory
+## dbl (12): NO, viscosity_ratio, shear_modulus, reduced_volume, offplan_orient...
+## 
+## i Use `spec()` to retrieve the full column specification for this data.
+## i Specify the column types or set `show_col_types = FALSE` to quiet this message.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{head}\NormalTok{(cimd)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 6 x 11
+##   viscosity_ratio shear_modulus reduced_volume offplan_orientation
+##             <dbl>         <dbl>          <dbl>               <dbl>
+## 1            4.97     0.0000315          0.554               0.751
+## 2           27.4      0.0000276          0.762               0.381
+## 3           18.2      0.0000314          0.816               0.334
+## 4           16.6      0.0000165          0.831               1.23 
+## 5            8.46     0.0000388          0.806               0.91 
+## 6            6.87     0.0000357          0.891               1.05 
+## # i 7 more variables: membrane_viscosity <dbl>, radius <dbl>, f <dbl>, h <dbl>,
+## #   pp <dbl>, rw <dbl>, wr <dbl>
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(cimd)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##  viscosity_ratio shear_modulus       reduced_volume   offplan_orientation
+##  Min.   : 3.40   Min.   :2.200e-06   Min.   :0.5500   Min.   :0.0000     
+##  1st Qu.: 9.00   1st Qu.:9.147e-06   1st Qu.:0.6328   1st Qu.:0.3508     
+##  Median :13.05   Median :1.740e-05   Median :0.7250   Median :0.7850     
+##  Mean   :14.31   Mean   :1.839e-05   Mean   :0.7292   Mean   :0.7923     
+##  3rd Qu.:19.14   3rd Qu.:2.636e-05   3rd Qu.:0.8050   3rd Qu.:1.2500     
+##  Max.   :28.10   Max.   :4.000e-05   Max.   :0.9600   Max.   :3.1420     
+##  membrane_viscosity      radius            f               h        
+##  Min.   :5.000e-09   Min.   :16.00   Min.   :18.48   Min.   :11.73  
+##  1st Qu.:1.232e-08   1st Qu.:18.28   1st Qu.:25.75   1st Qu.:16.28  
+##  Median :2.892e-08   Median :20.00   Median :29.27   Median :19.14  
+##  Mean   :1.257e-07   Mean   :19.12   Mean   :32.47   Mean   :19.60  
+##  3rd Qu.:1.740e-07   3rd Qu.:20.00   3rd Qu.:37.06   3rd Qu.:22.67  
+##  Max.   :1.000e-06   Max.   :20.00   Max.   :69.48   Max.   :31.36  
+##        pp              rw              wr        
+##  Min.   :10.71   Min.   :19.74   Min.   : 7.794  
+##  1st Qu.:30.01   1st Qu.:24.29   1st Qu.:17.546  
+##  Median :33.97   Median :27.02   Median :31.567  
+##  Mean   :37.45   Mean   :26.26   Mean   :37.272  
+##  3rd Qu.:44.97   3rd Qu.:28.27   3rd Qu.:56.088  
+##  Max.   :85.32   Max.   :31.44   Max.   :80.803
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\#  Histogramme du Volume des GR (reduced\_volume)}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+
+\NormalTok{plot\_hist }\OtherTok{\textless{}{-}} \FunctionTok{ggplot}\NormalTok{(cimd, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ reduced\_volume)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_histogram}\NormalTok{(}\AttributeTok{bins =} \DecValTok{30}\NormalTok{, }\AttributeTok{fill =} \StringTok{"\#4E79A7"}\NormalTok{, }\AttributeTok{color =} \StringTok{"white"}\NormalTok{, }\AttributeTok{alpha =} \FloatTok{0.8}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Distribution des Volumes Réduits"}\NormalTok{,}
+    \AttributeTok{subtitle =} \StringTok{"Majorité des globules autour de 0.9{-}1.0 (sphériques) ?"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Volume Réduit (reduced\_volume)"}\NormalTok{,}
+    \AttributeTok{y =} \StringTok{"Nombre de simulations"}
+\NormalTok{  ) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{()}
+
+\FunctionTok{print}\NormalTok{(plot\_hist)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-01_exploration_files/figure-latex/unnamed-chunk-1-1.pdf}}
+
+La distribution n'est pas continue ni en forme de cloche (Gaussienne).
+Elle a une forme de ``peigne'' avec des pics distincts et des trous
+entre les valeurs. La majorité des données se situe entre 0.60 et 0.80,
+avec un pic isolé vers 0.95.Cette forme confirme que les données
+proviennent d'un Plan d'Expérience (Design of Experiments) simulé. Le
+jeu de données n'est pas équilibré. Il y a une sur-représentation des
+volumes ``moyens'' (0.6-0.8) par rapport aux extrêmes. Les données
+contiennent beaucoup de globules de forme ``normale'' ou légèrement
+déformés (les pics entre 0.6 et 0.8), et un petit groupe de globules
+presque sphériques (le pic à droite vers 0.95).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# Histogramme de la variable cible \textquotesingle{}f\textquotesingle{}}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+
+\NormalTok{plot\_hist\_f }\OtherTok{\textless{}{-}} \FunctionTok{ggplot}\NormalTok{(cimd, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ f)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_histogram}\NormalTok{(}\AttributeTok{bins =} \DecValTok{30}\NormalTok{, }\AttributeTok{fill =} \StringTok{"\#E15759"}\NormalTok{, }\AttributeTok{color =} \StringTok{"white"}\NormalTok{, }\AttributeTok{alpha =} \FloatTok{0.8}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Distribution du Signal Électrique (f)"}\NormalTok{,}
+    \AttributeTok{subtitle =} \StringTok{"C\textquotesingle{}est la variable \textquotesingle{}Output\textquotesingle{} que l\textquotesingle{}on cherchera à prédire"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Amplitude du Signal (f en \%)"}\NormalTok{,}
+    \AttributeTok{y =} \StringTok{"Nombre de simulations"}
+\NormalTok{  ) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{()}
+
+\FunctionTok{print}\NormalTok{(plot\_hist\_f)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-01_exploration_files/figure-latex/unnamed-chunk-2-1.pdf}}
+
+La majorité des simulations donnent un signal faible, autour de 25-28
+\%. La courbe s'étale longuement vers la droite (jusqu'à 70 \%), mais
+ces valeurs sont beaucoup plus rares.On parle d'une distribution biaisée
+à droite (right-skewed). l'orientation des cellules a tendance à
+``écraser'' le signal vers le bas.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# Nuage de points Volume vs Signal (f)}
+\CommentTok{\# Colorié par l\textquotesingle{}orientation (offplan\_orientation)}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# Le mail de ton prof dit : "Comprendre le lien inputs {-}\textgreater{} f"}
+
+\NormalTok{plot\_scatter }\OtherTok{\textless{}{-}} \FunctionTok{ggplot}\NormalTok{(cimd, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ reduced\_volume, }\AttributeTok{y =}\NormalTok{ f, }\AttributeTok{color =}\NormalTok{ offplan\_orientation)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{(}\AttributeTok{alpha =} \FloatTok{0.6}\NormalTok{, }\AttributeTok{size =} \DecValTok{2}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{scale\_color\_viridis\_c}\NormalTok{(}\AttributeTok{option =} \StringTok{"magma"}\NormalTok{) }\SpecialCharTok{+} \CommentTok{\# Jolie palette de couleurs}
+  \FunctionTok{labs}\NormalTok{(}
+    \AttributeTok{title =} \StringTok{"Lien entre Volume et Signal (f)"}\NormalTok{,}
+    \AttributeTok{subtitle =} \StringTok{"La couleur indique l\textquotesingle{}orientation du globule"}\NormalTok{,}
+    \AttributeTok{x =} \StringTok{"Volume Réduit (Input)"}\NormalTok{,}
+    \AttributeTok{y =} \StringTok{"Amplitude du Signal f (Output)"}
+\NormalTok{  ) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{()}
+
+\FunctionTok{print}\NormalTok{(plot\_scatter)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-01_exploration_files/figure-latex/unnamed-chunk-3-1.pdf}}
+
+À gauche (Volume faible ≈0.6) : Les points sont très dispersés
+verticalement (le signal f varie de 20 à 70).À droite (Volume fort
+≈0.95) : Les points convergent. La dispersion est quasi nulle. Couleur :
+Il y a un gradient vertical clair. Pour un même volume, les points
+foncés (Orientation 0) sont en haut, les points clairs/oranges
+(Orientation élevée) sont en bas. Il est impossible de prédire f en
+connaissant seulement le Volume. Il faut connaître le couple (Volume,
+Orientation). L'effet d'Orientation : Un globule plat (v=0.6) qui passe
+``de face'' (Orientation 0) bloque beaucoup le courant →Gros signal (f
+élevé). Le même globule qui passe ``de profil'' (Orientation
+\textgreater{} 0) bloque peu le courant → Petit signal (f faible).
+L'effet Sphère : À v=0.95, le globule est une boule. Qu'on tourne une
+boule dans tous les sens, elle présente toujours la même surface. C'est
+pour ça que l'orientation ne change plus rien au signal (convergence à
+droite). Conclusion cruciale : Si on ne connaît que le volume (l'axe X),
+on est incapable de prédire le signal f avec précision. Il y a trop de
+bruit. L'hypothèse ``Amplitude = Volume'' est mise en échec ici.Il
+faudra intégrer l'orientation (et sans doute la trajectoire) dans ce
+modèle pour bien prédire f.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# Matrice de Corrélation (Heatmap)}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+
+\CommentTok{\# Calcul de la corrélation}
+\NormalTok{matrice\_corr }\OtherTok{\textless{}{-}} \FunctionTok{cor}\NormalTok{(cimd, }\AttributeTok{use =} \StringTok{"complete.obs"}\NormalTok{)}
+
+\CommentTok{\# Affichage graphique}
+\NormalTok{plot\_corr }\OtherTok{\textless{}{-}} \FunctionTok{ggcorrplot}\NormalTok{(matrice\_corr, }
+                        \AttributeTok{method =} \StringTok{"square"}\NormalTok{, }
+                        \AttributeTok{type =} \StringTok{"lower"}\NormalTok{, }
+                        \AttributeTok{lab =} \ConstantTok{TRUE}\NormalTok{, }
+                        \AttributeTok{lab\_size =} \DecValTok{3}\NormalTok{, }
+                        \AttributeTok{colors =} \FunctionTok{c}\NormalTok{(}\StringTok{"\#E46726"}\NormalTok{, }\StringTok{"white"}\NormalTok{, }\StringTok{"\#6D9EC1"}\NormalTok{),}
+                        \AttributeTok{title =} \StringTok{"Matrice de Corrélation : Qui influence f ?"}\NormalTok{,}
+                        \AttributeTok{tl.cex =} \DecValTok{10}\NormalTok{) }\CommentTok{\# Taille du texte}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning: `aes_string()` was deprecated in ggplot2 3.0.0.
+## i Please use tidy evaluation idioms with `aes()`.
+## i See also `vignette("ggplot2-in-packages")` for more information.
+## i The deprecated feature was likely used in the ggcorrplot package.
+##   Please report the issue at <https://github.com/kassambara/ggcorrplot/issues>.
+## This warning is displayed once every 8 hours.
+## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+## generated.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{print}\NormalTok{(plot\_corr)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-01_exploration_files/figure-latex/unnamed-chunk-4-1.pdf}}
+
+L'analyse statistique démontre une rupture du principe de Coulter
+classique sur ce jeu de données simulées.
+
+Le Volume prédit mal le Signal (f) : La corrélation est faible et
+brouillée par l'orientation de la cellule. Le Signal (f) ne permet pas
+de prédire le Volume : Il est impossible de remonter au rayon de la
+cellule en utilisant uniquement l'amplitude maximale du signal.
+Cependant, d'autres métriques du signal (comme pp ou rw) s'avèrent être
+d'excellents prédicteurs, ouvrant la voie à une résolution du problème.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\DocumentationTok{\#\#\# Réaliser l\textquotesingle{}Analyse en Composantes Principales (ACP) Globale}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+
+\CommentTok{\# 1. Installation et Chargement des "Outils"}
+\CommentTok{\# FactoMineR : Le moteur de calcul (créé par des chercheurs français)}
+\CommentTok{\# factoextra : Pour faire de beaux graphiques à partir des résultats}
+\ControlFlowTok{if}\NormalTok{ (}\SpecialCharTok{!}\FunctionTok{require}\NormalTok{(}\StringTok{"FactoMineR"}\NormalTok{)) }\FunctionTok{install.packages}\NormalTok{(}\StringTok{"FactoMineR"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Loading required package: FactoMineR
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ControlFlowTok{if}\NormalTok{ (}\SpecialCharTok{!}\FunctionTok{require}\NormalTok{(}\StringTok{"factoextra"}\NormalTok{)) }\FunctionTok{install.packages}\NormalTok{(}\StringTok{"factoextra"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Loading required package: factoextra
+\end{verbatim}
+
+\begin{verbatim}
+## Welcome! Want to learn more? See two factoextra-related books at https://goo.gl/ve3WBa
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(FactoMineR)}
+\FunctionTok{library}\NormalTok{(factoextra)}
+
+ 
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# 2. Le Calcul de l\textquotesingle{}ACP (La commande la plus importante)}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\NormalTok{res.pca }\OtherTok{\textless{}{-}} \FunctionTok{PCA}\NormalTok{(cimd, }
+               \AttributeTok{scale.unit =} \ConstantTok{TRUE}\NormalTok{,  }\CommentTok{\# TRES IMPORTANT : Centrer{-}Réduire}
+               \AttributeTok{graph =} \ConstantTok{FALSE}\NormalTok{)      }\CommentTok{\# On n\textquotesingle{}affiche pas les graphes moches par défaut}
+
+
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# 3. Visualisation 1 : L\textquotesingle{}Éboulis des Valeurs Propres (Scree Plot)}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# Sert à voir combien d\textquotesingle{}axes (dimensions) résument l\textquotesingle{}information.}
+\NormalTok{plot\_eig }\OtherTok{\textless{}{-}} \FunctionTok{fviz\_eig}\NormalTok{(res.pca, }\AttributeTok{addlabels =} \ConstantTok{TRUE}\NormalTok{, }\AttributeTok{ylim =} \FunctionTok{c}\NormalTok{(}\DecValTok{0}\NormalTok{, }\DecValTok{50}\NormalTok{)) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{title =} \StringTok{"Combien d\textquotesingle{}inertie est expliquée par chaque axe ?"}\NormalTok{)}
+
+\FunctionTok{print}\NormalTok{(plot\_eig)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning in geom_bar(stat = "identity", fill = barfill, color = barcolor, :
+## Ignoring empty aesthetic: `width`.
+\end{verbatim}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-01_exploration_files/figure-latex/unnamed-chunk-5-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# 4. Visualisation 2 : Le Cercle des Corrélations (Variables)}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# Sert à voir les liens entre Entrées et Sorties (Angles).}
+\NormalTok{plot\_var }\OtherTok{\textless{}{-}} \FunctionTok{fviz\_pca\_var}\NormalTok{(res.pca,}
+                         \AttributeTok{col.var =} \StringTok{"cos2"}\NormalTok{, }\CommentTok{\# Couleur selon la qualité de représentation}
+                         \AttributeTok{gradient.cols =} \FunctionTok{c}\NormalTok{(}\StringTok{"\#00AFBB"}\NormalTok{, }\StringTok{"\#E7B800"}\NormalTok{, }\StringTok{"\#FC4E07"}\NormalTok{),}
+                         \AttributeTok{repel =} \ConstantTok{TRUE}\NormalTok{,     }\CommentTok{\# Évite que les textes se chevauchent}
+                         \AttributeTok{title =} \StringTok{"Cercle des Corrélations (Variables)"}
+\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## Warning: Using `size` aesthetic for lines was deprecated in ggplot2 3.4.0.
+## i Please use `linewidth` instead.
+## i The deprecated feature was likely used in the ggpubr package.
+##   Please report the issue at <https://github.com/kassambara/ggpubr/issues>.
+## This warning is displayed once every 8 hours.
+## Call `lifecycle::last_lifecycle_warnings()` to see where this warning was
+## generated.
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{print}\NormalTok{(plot\_var)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-01_exploration_files/figure-latex/unnamed-chunk-6-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# 5. Visualisation 3 : Le Plan des Individus (Observations)}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# On projette chaque simulation sur le plan.}
+\CommentTok{\# On colorie par "offplan\_orientation" pour voir l\textquotesingle{}effet de la trajectoire/angle.}
+
+\NormalTok{plot\_ind }\OtherTok{\textless{}{-}} \FunctionTok{fviz\_pca\_ind}\NormalTok{(res.pca,}
+                         \AttributeTok{geom.ind =} \StringTok{"point"}\NormalTok{, }\CommentTok{\# On met des points, pas du texte (trop chargé)}
+                         \AttributeTok{col.ind =}\NormalTok{ cimd}\SpecialCharTok{$}\NormalTok{offplan\_orientation, }\CommentTok{\# Colorier par l\textquotesingle{}Orientation}
+                         \AttributeTok{gradient.cols =} \FunctionTok{c}\NormalTok{(}\StringTok{"blue"}\NormalTok{, }\StringTok{"white"}\NormalTok{, }\StringTok{"red"}\NormalTok{),}
+                         \AttributeTok{alpha.ind =} \FloatTok{0.7}\NormalTok{,    }\CommentTok{\# Transparence}
+                         \AttributeTok{title =} \StringTok{"Plan des Individus (Colorié par Orientation)"}
+\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{color =} \StringTok{"Orientation"}\NormalTok{) }\CommentTok{\# Légende propre}
+
+\FunctionTok{print}\NormalTok{(plot\_ind)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-01_exploration_files/figure-latex/unnamed-chunk-7-1.pdf}}
+
+\end{document}
