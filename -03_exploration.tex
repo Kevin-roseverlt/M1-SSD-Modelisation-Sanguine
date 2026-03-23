@@ -1,0 +1,1247 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\documentclass[
+]{article}
+\usepackage{xcolor}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\setcounter{secnumdepth}{-\maxdimen} % remove section numbering
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math} % this also loads fontspec
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else
+  % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{248,248,248}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.94,0.16,0.16}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\BuiltInTok}[1]{#1}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.64,0.00,0.00}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.00,0.00,0.81}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\ImportTok}[1]{#1}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.13,0.29,0.53}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textit{#1}}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.81,0.36,0.00}{\textbf{#1}}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.00,0.00,0.00}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.31,0.60,0.02}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{\textbf{\textit{#1}}}}
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\usepackage{bookmark}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same}
+\hypersetup{
+  pdftitle={Exploration des données -- Analyseurs sanguins},
+  pdfauthor={Kevin-Roseverlt},
+  hidelinks,
+  pdfcreator={LaTeX via pandoc}}
+
+\title{Exploration des données -- Analyseurs sanguins}
+\author{Kevin-Roseverlt}
+\date{}
+
+\begin{document}
+\maketitle
+
+\#- Introduction
+
+Ce document présente l'exploration statistique du jeu de données issu de
+simulations numériques portant sur les analyseurs sanguins. L'objectif
+est de comprendre les relations entre les propriétés physiques des
+globules rouges et le signal électrique mesuré.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\#install.packages("FactoMineR")}
+\CommentTok{\#nstall.packages("factoextra")}
+\CommentTok{\#nstall.packages("Factoshiny")}
+\FunctionTok{library}\NormalTok{(Factoshiny)}
+\FunctionTok{library}\NormalTok{(FactoMineR)}
+\FunctionTok{library}\NormalTok{(factoextra)}
+\FunctionTok{library}\NormalTok{(tidyverse)}
+\end{Highlighting}
+\end{Shaded}
+
+\section{Chargement des données}\label{chargement-des-donnuxe9es}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{setwd}\NormalTok{(}\StringTok{"\textasciitilde{}/M1{-}SSD{-}Modelisation{-}Sanguine"}\NormalTok{)}
+\NormalTok{data }\OtherTok{\textless{}{-}} \FunctionTok{read\_csv}\NormalTok{(}\StringTok{"data/dataset.csv"}\NormalTok{)}
+\FunctionTok{head}\NormalTok{(data)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 6 x 13
+##   Directory     NO viscosity_ratio shear_modulus reduced_volume
+##   <chr>      <dbl>           <dbl>         <dbl>          <dbl>
+## 1 FULLY_LHS4     1            4.97     0.0000315          0.554
+## 2 FULLY_LHS4     2           27.4      0.0000276          0.762
+## 3 FULLY_LHS4     3           18.2      0.0000314          0.816
+## 4 FULLY_LHS4     4           16.6      0.0000165          0.831
+## 5 FULLY_LHS4     5            8.46     0.0000388          0.806
+## 6 FULLY_LHS4     6            6.87     0.0000357          0.891
+## # i 8 more variables: offplan_orientation <dbl>, membrane_viscosity <dbl>,
+## #   radius <dbl>, f <dbl>, h <dbl>, pp <dbl>, rw <dbl>, wr <dbl>
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Création du dataframe propre (sans texte)}
+\NormalTok{df\_clean }\OtherTok{\textless{}{-}} \FunctionTok{read\_csv}\NormalTok{(}\StringTok{"data/dataset.csv"}\NormalTok{) }\SpecialCharTok{\%\textgreater{}\%}
+  \FunctionTok{select}\NormalTok{(}\SpecialCharTok{{-}}\NormalTok{Directory, }\SpecialCharTok{{-}}\NormalTok{NO)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{dim}\NormalTok{(data)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] 2277   13
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{head}\NormalTok{(data)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 6 x 13
+##   Directory     NO viscosity_ratio shear_modulus reduced_volume
+##   <chr>      <dbl>           <dbl>         <dbl>          <dbl>
+## 1 FULLY_LHS4     1            4.97     0.0000315          0.554
+## 2 FULLY_LHS4     2           27.4      0.0000276          0.762
+## 3 FULLY_LHS4     3           18.2      0.0000314          0.816
+## 4 FULLY_LHS4     4           16.6      0.0000165          0.831
+## 5 FULLY_LHS4     5            8.46     0.0000388          0.806
+## 6 FULLY_LHS4     6            6.87     0.0000357          0.891
+## # i 8 more variables: offplan_orientation <dbl>, membrane_viscosity <dbl>,
+## #   radius <dbl>, f <dbl>, h <dbl>, pp <dbl>, rw <dbl>, wr <dbl>
+\end{verbatim}
+
+\section{Presentation des variables}\label{presentation-des-variables}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{str}\NormalTok{(df\_clean)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## tibble [2,277 x 11] (S3: tbl_df/tbl/data.frame)
+##  $ viscosity_ratio    : num [1:2277] 4.97 27.4 18.15 16.55 8.46 ...
+##  $ shear_modulus      : num [1:2277] 3.15e-05 2.75e-05 3.14e-05 1.65e-05 3.88e-05 ...
+##  $ reduced_volume     : num [1:2277] 0.554 0.762 0.816 0.831 0.806 ...
+##  $ offplan_orientation: num [1:2277] 0.751 0.381 0.334 1.228 0.91 ...
+##  $ membrane_viscosity : num [1:2277] 2.05e-07 3.69e-08 4.13e-08 2.84e-08 3.35e-07 ...
+##  $ radius             : num [1:2277] 17.8 18.5 16.8 19.9 18.6 ...
+##  $ f                  : num [1:2277] 29.3 42.4 37.8 27 22 ...
+##  $ h                  : num [1:2277] 14.1 24.3 24.2 20.2 19.3 ...
+##  $ pp                 : num [1:2277] 53.5 41.5 65.5 29.4 41.3 ...
+##  $ rw                 : num [1:2277] 23.1 23.8 21.4 28 25.1 ...
+##  $ wr                 : num [1:2277] 33.6 15.8 24.3 34 75.7 ...
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(df\_clean)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##  viscosity_ratio shear_modulus       reduced_volume   offplan_orientation
+##  Min.   : 3.40   Min.   :2.200e-06   Min.   :0.5500   Min.   :0.0000     
+##  1st Qu.: 9.00   1st Qu.:9.147e-06   1st Qu.:0.6328   1st Qu.:0.3508     
+##  Median :13.05   Median :1.740e-05   Median :0.7250   Median :0.7850     
+##  Mean   :14.31   Mean   :1.839e-05   Mean   :0.7292   Mean   :0.7923     
+##  3rd Qu.:19.14   3rd Qu.:2.636e-05   3rd Qu.:0.8050   3rd Qu.:1.2500     
+##  Max.   :28.10   Max.   :4.000e-05   Max.   :0.9600   Max.   :3.1420     
+##  membrane_viscosity      radius            f               h        
+##  Min.   :5.000e-09   Min.   :16.00   Min.   :18.48   Min.   :11.73  
+##  1st Qu.:1.232e-08   1st Qu.:18.28   1st Qu.:25.75   1st Qu.:16.28  
+##  Median :2.892e-08   Median :20.00   Median :29.27   Median :19.14  
+##  Mean   :1.257e-07   Mean   :19.12   Mean   :32.47   Mean   :19.60  
+##  3rd Qu.:1.740e-07   3rd Qu.:20.00   3rd Qu.:37.06   3rd Qu.:22.67  
+##  Max.   :1.000e-06   Max.   :20.00   Max.   :69.48   Max.   :31.36  
+##        pp              rw              wr        
+##  Min.   :10.71   Min.   :19.74   Min.   : 7.794  
+##  1st Qu.:30.01   1st Qu.:24.29   1st Qu.:17.546  
+##  Median :33.97   Median :27.02   Median :31.567  
+##  Mean   :37.45   Mean   :26.26   Mean   :37.272  
+##  3rd Qu.:44.97   3rd Qu.:28.27   3rd Qu.:56.088  
+##  Max.   :85.32   Max.   :31.44   Max.   :80.803
+\end{verbatim}
+
+\section{Separetion entrées/sorties}\label{separetion-entruxe9essorties}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{X }\OtherTok{\textless{}{-}}\NormalTok{ data[, }\DecValTok{3}\SpecialCharTok{:}\DecValTok{8}\NormalTok{]}
+\NormalTok{Y }\OtherTok{\textless{}{-}}\NormalTok{ data[, }\DecValTok{9}\SpecialCharTok{:}\DecValTok{13}\NormalTok{]}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{head}\NormalTok{(X)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 6 x 6
+##   viscosity_ratio shear_modulus reduced_volume offplan_orientation
+##             <dbl>         <dbl>          <dbl>               <dbl>
+## 1            4.97     0.0000315          0.554               0.751
+## 2           27.4      0.0000276          0.762               0.381
+## 3           18.2      0.0000314          0.816               0.334
+## 4           16.6      0.0000165          0.831               1.23 
+## 5            8.46     0.0000388          0.806               0.91 
+## 6            6.87     0.0000357          0.891               1.05 
+## # i 2 more variables: membrane_viscosity <dbl>, radius <dbl>
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{head}\NormalTok{(Y)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 6 x 5
+##       f     h    pp    rw    wr
+##   <dbl> <dbl> <dbl> <dbl> <dbl>
+## 1  29.3  14.1  53.5  23.1  33.6
+## 2  42.4  24.3  41.5  23.8  15.8
+## 3  37.8  24.2  65.5  21.4  24.3
+## 4  27.0  20.2  29.4  28.0  34.0
+## 5  22.0  19.3  41.3  25.1  75.7
+## 6  24.4  21.3  47.0  24.5  56.6
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(X)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##  viscosity_ratio shear_modulus       reduced_volume   offplan_orientation
+##  Min.   : 3.40   Min.   :2.200e-06   Min.   :0.5500   Min.   :0.0000     
+##  1st Qu.: 9.00   1st Qu.:9.147e-06   1st Qu.:0.6328   1st Qu.:0.3508     
+##  Median :13.05   Median :1.740e-05   Median :0.7250   Median :0.7850     
+##  Mean   :14.31   Mean   :1.839e-05   Mean   :0.7292   Mean   :0.7923     
+##  3rd Qu.:19.14   3rd Qu.:2.636e-05   3rd Qu.:0.8050   3rd Qu.:1.2500     
+##  Max.   :28.10   Max.   :4.000e-05   Max.   :0.9600   Max.   :3.1420     
+##  membrane_viscosity      radius     
+##  Min.   :5.000e-09   Min.   :16.00  
+##  1st Qu.:1.232e-08   1st Qu.:18.28  
+##  Median :2.892e-08   Median :20.00  
+##  Mean   :1.257e-07   Mean   :19.12  
+##  3rd Qu.:1.740e-07   3rd Qu.:20.00  
+##  Max.   :1.000e-06   Max.   :20.00
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(Y)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##        f               h               pp              rw       
+##  Min.   :18.48   Min.   :11.73   Min.   :10.71   Min.   :19.74  
+##  1st Qu.:25.75   1st Qu.:16.28   1st Qu.:30.01   1st Qu.:24.29  
+##  Median :29.27   Median :19.14   Median :33.97   Median :27.02  
+##  Mean   :32.47   Mean   :19.60   Mean   :37.45   Mean   :26.26  
+##  3rd Qu.:37.06   3rd Qu.:22.67   3rd Qu.:44.97   3rd Qu.:28.27  
+##  Max.   :69.48   Max.   :31.36   Max.   :85.32   Max.   :31.44  
+##        wr        
+##  Min.   : 7.794  
+##  1st Qu.:17.546  
+##  Median :31.567  
+##  Mean   :37.272  
+##  3rd Qu.:56.088  
+##  Max.   :80.803
+\end{verbatim}
+
+\section{Analyse descriptive des
+entrées}\label{analyse-descriptive-des-entruxe9es}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# Vérification de sécurité : on s\textquotesingle{}assure que X est bien un format standard}
+\NormalTok{vars\_input }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(X)}
+
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow=}\FunctionTok{c}\NormalTok{(}\DecValTok{2}\NormalTok{,}\DecValTok{3}\NormalTok{))}
+
+\ControlFlowTok{for}\NormalTok{(i }\ControlFlowTok{in} \DecValTok{1}\SpecialCharTok{:}\DecValTok{6}\NormalTok{)\{}
+  \CommentTok{\# 1. On vérifie si la colonne est bien numérique avant de tracer}
+  \ControlFlowTok{if}\NormalTok{(}\FunctionTok{is.numeric}\NormalTok{( vars\_input[[i]])) \{}
+    \FunctionTok{hist}\NormalTok{( vars\_input[[i]], }
+         \AttributeTok{col=}\StringTok{"skyblue"}\NormalTok{, }
+         \AttributeTok{main=}\FunctionTok{colnames}\NormalTok{( vars\_input)[i], }\CommentTok{\# Titre = Nom de la colonne}
+         \AttributeTok{xlab=}\StringTok{"Valeur"}\NormalTok{, }
+         \AttributeTok{breaks=}\DecValTok{30}\NormalTok{) }\CommentTok{\# breaks=30 fait des barres plus fines, c\textquotesingle{}est plus joli}
+\NormalTok{  \} }\ControlFlowTok{else}\NormalTok{ \{}
+    \FunctionTok{plot}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{, }\AttributeTok{type=}\StringTok{"n"}\NormalTok{, }\AttributeTok{main=}\FunctionTok{paste}\NormalTok{(}\FunctionTok{colnames}\NormalTok{( vars\_input)[i], }\StringTok{"(Non Numérique)"}\NormalTok{))}
+    \FunctionTok{text}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{, }\StringTok{"Erreur: Données Texte"}\NormalTok{)}
+\NormalTok{  \}}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-03_exploration_files/figure-latex/desc-1.pdf}}
+
+\section{Analyse descriptive des
+sorties}\label{analyse-descriptive-des-sorties}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+ \CommentTok{\# Vérification de sécurité : on s\textquotesingle{}assure que X est bien un format standard}
+\NormalTok{vars\_output }\OtherTok{\textless{}{-}} \FunctionTok{as.data.frame}\NormalTok{(Y)}
+
+\FunctionTok{par}\NormalTok{(}\AttributeTok{mfrow=}\FunctionTok{c}\NormalTok{(}\DecValTok{2}\NormalTok{,}\DecValTok{3}\NormalTok{))}
+
+\ControlFlowTok{for}\NormalTok{(i }\ControlFlowTok{in} \DecValTok{1}\SpecialCharTok{:}\DecValTok{5}\NormalTok{)\{}
+  \CommentTok{\# 1. On vérifie si la colonne est bien numérique avant de tracer}
+  \ControlFlowTok{if}\NormalTok{(}\FunctionTok{is.numeric}\NormalTok{(vars\_output[[i]])) \{}
+    \FunctionTok{hist}\NormalTok{(vars\_output[[i]], }
+         \AttributeTok{col=}\StringTok{"skyblue"}\NormalTok{, }
+         \AttributeTok{main=}\FunctionTok{colnames}\NormalTok{(vars\_output)[i], }\CommentTok{\# Titre = Nom de la colonne}
+         \AttributeTok{xlab=}\StringTok{"Valeur"}\NormalTok{, }
+         \AttributeTok{breaks=}\DecValTok{30}\NormalTok{) }\CommentTok{\# breaks=30 fait des barres plus fines, c\textquotesingle{}est plus joli}
+\NormalTok{  \} }\ControlFlowTok{else}\NormalTok{ \{}
+    \FunctionTok{plot}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{, }\AttributeTok{type=}\StringTok{"n"}\NormalTok{, }\AttributeTok{main=}\FunctionTok{paste}\NormalTok{(}\FunctionTok{colnames}\NormalTok{(vars\_output)[i], }\StringTok{"(Non Numérique)"}\NormalTok{))}
+    \FunctionTok{text}\NormalTok{(}\DecValTok{1}\NormalTok{, }\DecValTok{1}\NormalTok{, }\StringTok{"Erreur: Données Texte"}\NormalTok{)}
+\NormalTok{  \}}
+\NormalTok{\}}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-03_exploration_files/figure-latex/sortie-1.pdf}}
+
+\section{Correlations}\label{correlations}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{cor}\NormalTok{(vars\_input, vars\_output)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+##                               f           h          pp         rw          wr
+## viscosity_ratio      0.06656902  0.17989695  0.12637329 -0.1725500  0.01878428
+## shear_modulus       -0.07558806  0.04162229  0.12246560 -0.1821631  0.05963345
+## reduced_volume      -0.38450296  0.57976576 -0.03507976 -0.2334469  0.35822769
+## offplan_orientation -0.65533421 -0.56435401 -0.16840935  0.2468781  0.51517596
+## membrane_viscosity   0.04301733  0.22977001 -0.18783956 -0.1172304  0.23311487
+## radius               0.14729433  0.01282629 -0.85231595  0.9129260 -0.17391622
+\end{verbatim}
+
+\section{-----------------------------------------------------------------------------}\label{section}
+
+\section{5. MATRICES DE CORRÉLATION (Pearson vs
+Spearman)}\label{matrices-de-corruxe9lation-pearson-vs-spearman}
+
+\section{-----------------------------------------------------------------------------}\label{section-1}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(corrplot)}
+\FunctionTok{library}\NormalTok{(ggcorrplot)}
+
+ \CommentTok{\# A. PEARSON (Linéaire)}
+\CommentTok{\# C\textquotesingle{}est ce qu\textquotesingle{}on a fait avant. Mesure les liens de type ligne droite.}
+\NormalTok{corr\_pearson }\OtherTok{\textless{}{-}} \FunctionTok{cor}\NormalTok{(df\_clean, }\AttributeTok{method =} \StringTok{"pearson"}\NormalTok{)}
+
+\NormalTok{p\_pearson }\OtherTok{\textless{}{-}} \FunctionTok{ggcorrplot}\NormalTok{(corr\_pearson, }\AttributeTok{method =} \StringTok{"square"}\NormalTok{, }\AttributeTok{type =} \StringTok{"lower"}\NormalTok{, }
+           \AttributeTok{lab =} \ConstantTok{TRUE}\NormalTok{, }\AttributeTok{lab\_size =} \DecValTok{3}\NormalTok{, }\AttributeTok{title =} \StringTok{"Corrélation de PEARSON (Linéaire)"}\NormalTok{,}
+           \AttributeTok{colors =} \FunctionTok{c}\NormalTok{(}\StringTok{"\#E46726"}\NormalTok{, }\StringTok{"white"}\NormalTok{, }\StringTok{"\#6D9EC1"}\NormalTok{))}
+\FunctionTok{print}\NormalTok{(p\_pearson)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-03_exploration_files/figure-latex/correlations_graphe-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# B. SPEARMAN (Monotone / Rang)}
+\CommentTok{\# C\textquotesingle{}est nouveau ! Mesure si les variables "montent ensemble" même si ce n\textquotesingle{}est pas une ligne droite.}
+\CommentTok{\# Très utile si la relation est courbe.}
+\NormalTok{corr\_spearman }\OtherTok{\textless{}{-}} \FunctionTok{cor}\NormalTok{(df\_clean, }\AttributeTok{method =} \StringTok{"spearman"}\NormalTok{)}
+
+\NormalTok{p\_spearman }\OtherTok{\textless{}{-}} \FunctionTok{ggcorrplot}\NormalTok{(corr\_spearman, }\AttributeTok{method =} \StringTok{"square"}\NormalTok{, }\AttributeTok{type =} \StringTok{"lower"}\NormalTok{, }
+           \AttributeTok{lab =} \ConstantTok{TRUE}\NormalTok{, }\AttributeTok{lab\_size =} \DecValTok{3}\NormalTok{, }\AttributeTok{title =} \StringTok{"Corrélation de SPEARMAN (Rang)"}\NormalTok{,}
+           \AttributeTok{colors =} \FunctionTok{c}\NormalTok{(}\StringTok{"\#E46726"}\NormalTok{, }\StringTok{"white"}\NormalTok{, }\StringTok{"\#6D9EC1"}\NormalTok{))}
+\FunctionTok{print}\NormalTok{(p\_spearman)}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-03_exploration_files/figure-latex/correlations_graphe-2.pdf}}
+
+\#- Analyse
+
+L'analyse de la matrice de corrélation entre les variables d'entrée
+(propriétés des globules rouges) et les variables de sortie
+(caractéristiques du signal) met en évidence des relations contrastées.
+Le rayon du globule rouge présente une très forte corrélation négative
+avec la variable pp (−0.85) et une très forte corrélation positive avec
+rw (+0.91), suggérant que la taille du globule joue un rôle déterminant
+dans la forme du signal. Par ailleurs, l'orientation du globule
+(offplan\_orientation) est fortement corrélée négativement avec f
+(−0.66) et h (−0.56), ce qui indique qu'elle influence significativement
+l'amplitude du signal. Enfin, le volume réduit (reduced\_volume) montre
+une corrélation positive notable avec h (+0.58), suggérant que la forme
+du globule rouge affecte également certaines caractéristiques du signal.
+En revanche, des variables telles que la viscosité interne et le module
+de cisaillement semblent avoir une influence linéaire plus limitée.
+
+\section{raduis -\textgreater{} f}\label{raduis---f}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{library}\NormalTok{(ggplot2)}
+
+\FunctionTok{ggplot}\NormalTok{(data, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ radius, }\AttributeTok{y =}\NormalTok{ f)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{(}\AttributeTok{alpha =} \FloatTok{0.5}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_smooth}\NormalTok{(}\AttributeTok{method =} \StringTok{"lm"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{title =} \StringTok{"Relation entre le rayon et le signal f"}\NormalTok{,}
+       \AttributeTok{x =} \StringTok{"Rayon du globule rouge"}\NormalTok{,}
+       \AttributeTok{y =} \StringTok{"Signal f"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-03_exploration_files/figure-latex/graphe_vs_r-1.pdf}}
+
+\subsection{Interpretation}\label{interpretation}
+
+Le graphique représentant la relation entre le rayon du globule rouge et
+le signal f met en évidence une tendance légèrement croissante : en
+moyenne, le signal f augmente faiblement lorsque le rayon augmente.
+Toutefois, la dispersion importante des points montre que, pour une même
+valeur de rayon, le signal peut varier considérablement. Cela indique
+que le rayon, bien qu'ayant un effet sur le signal, ne suffit pas à lui
+seul pour expliquer sa variabilité, et que d'autres propriétés du
+globule rouge jouent également un rôle significatif dans la formation du
+signal électrique mesuré.
+
+\section{Orientation -\textgreater{} f}\label{orientation---f}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ggplot}\NormalTok{(data, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ offplan\_orientation, }\AttributeTok{y =}\NormalTok{ f)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{(}\AttributeTok{alpha =} \FloatTok{0.5}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_smooth}\NormalTok{(}\AttributeTok{method =} \StringTok{"lm"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{title =} \StringTok{"Relation entre l\textquotesingle{}orientation et le signal f"}\NormalTok{,}
+       \AttributeTok{x =} \StringTok{"Orientation du globule"}\NormalTok{,}
+       \AttributeTok{y =} \StringTok{"Signal f"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-03_exploration_files/figure-latex/graphe_vs_orientatrion-1.pdf}}
+
+\subsection{Analyse}\label{analyse}
+
+Le graphique représentant la relation entre l'orientation du globule
+rouge et le signal f met en évidence une tendance clairement
+décroissante. En moyenne, le signal f diminue lorsque l'orientation du
+globule augmente, ce qui indique une corrélation négative marquée entre
+ces deux variables. Bien que le nuage de points présente une dispersion
+importante --- montrant que l'orientation n'est pas le seul facteur
+influençant le signal --- la pente de la droite de régression confirme
+que l'orientation du globule rouge joue un rôle déterminant dans la
+formation du signal électrique mesuré par l'analyseur sanguin.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ggplot}\NormalTok{(df\_clean, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ offplan\_orientation, }\AttributeTok{y =}\NormalTok{ f)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{(}\AttributeTok{alpha =} \FloatTok{0.4}\NormalTok{) }\SpecialCharTok{+}
+  \CommentTok{\# Modèle Linéaire (Bleu)}
+  \FunctionTok{geom\_smooth}\NormalTok{(}\AttributeTok{method =} \StringTok{"lm"}\NormalTok{, }\AttributeTok{formula =}\NormalTok{ y }\SpecialCharTok{\textasciitilde{}}\NormalTok{ x, }\AttributeTok{color =} \StringTok{"blue"}\NormalTok{, }\AttributeTok{se =} \ConstantTok{FALSE}\NormalTok{) }\SpecialCharTok{+}
+  \CommentTok{\# Modèle Polynomial degré 2 (Rouge) {-}\textgreater{} La Parabole}
+  \FunctionTok{geom\_smooth}\NormalTok{(}\AttributeTok{method =} \StringTok{"lm"}\NormalTok{, }\AttributeTok{formula =}\NormalTok{ y }\SpecialCharTok{\textasciitilde{}} \FunctionTok{poly}\NormalTok{(x, }\DecValTok{2}\NormalTok{), }\AttributeTok{color =} \StringTok{"red"}\NormalTok{, }\AttributeTok{se =} \ConstantTok{FALSE}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{title =} \StringTok{"Comparaison : Droite (Bleu) vs Courbe (Rouge)"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-03_exploration_files/figure-latex/graphe_vs_orientatrion1-1.pdf}}
+
+\section{Reduced\_volume -\textgreater{} f}\label{reduced_volume---f}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ggplot}\NormalTok{(data, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ reduced\_volume, }\AttributeTok{y =}\NormalTok{ f)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{(}\AttributeTok{alpha =} \FloatTok{0.5}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{geom\_smooth}\NormalTok{(}\AttributeTok{method =} \StringTok{"lm"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{title =} \StringTok{"Relation entre le volume réduit et le signal f"}\NormalTok{,}
+       \AttributeTok{x =} \StringTok{"Volume réduit"}\NormalTok{,}
+       \AttributeTok{y =} \StringTok{"Signal f"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-03_exploration_files/figure-latex/graphe_vs_volume-1.pdf}}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+ \FunctionTok{ggplot}\NormalTok{(df\_clean, }\FunctionTok{aes}\NormalTok{(}\AttributeTok{x =}\NormalTok{ reduced\_volume, }\AttributeTok{y =}\NormalTok{ f)) }\SpecialCharTok{+}
+  \FunctionTok{geom\_point}\NormalTok{(}\AttributeTok{alpha =} \FloatTok{0.4}\NormalTok{) }\SpecialCharTok{+}
+  \CommentTok{\# Modèle Linéaire (Bleu)}
+  \FunctionTok{geom\_smooth}\NormalTok{(}\AttributeTok{method =} \StringTok{"lm"}\NormalTok{, }\AttributeTok{formula =}\NormalTok{ y }\SpecialCharTok{\textasciitilde{}}\NormalTok{ x, }\AttributeTok{color =} \StringTok{"blue"}\NormalTok{, }\AttributeTok{se =} \ConstantTok{FALSE}\NormalTok{) }\SpecialCharTok{+}
+  \CommentTok{\# Modèle Polynomial degré 2 (Rouge) {-}\textgreater{} La Parabole}
+  \FunctionTok{geom\_smooth}\NormalTok{(}\AttributeTok{method =} \StringTok{"lm"}\NormalTok{, }\AttributeTok{formula =}\NormalTok{ y }\SpecialCharTok{\textasciitilde{}} \FunctionTok{poly}\NormalTok{(x, }\DecValTok{2}\NormalTok{), }\AttributeTok{color =} \StringTok{"red"}\NormalTok{, }\AttributeTok{se =} \ConstantTok{FALSE}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{labs}\NormalTok{(}\AttributeTok{title =} \StringTok{"Comparaison : Droite (Bleu) vs Courbe (Rouge)"}\NormalTok{) }\SpecialCharTok{+}
+  \FunctionTok{theme\_minimal}\NormalTok{()}
+\end{Highlighting}
+\end{Shaded}
+
+\pandocbounded{\includegraphics[keepaspectratio]{./-03_exploration_files/figure-latex/graphe_vs_volume1-1.pdf}}
+
+\subsection{Analyse}\label{analyse-1}
+
+Le graphique représentant la relation entre le volume réduit du globule
+rouge et le signal f met en évidence une tendance clairement
+décroissante. En moyenne, le signal f diminue lorsque le volume réduit
+augmente, ce qui traduit une corrélation négative modérée entre ces deux
+variables. Bien que le nuage de points présente une dispersion
+importante --- indiquant que le volume réduit n'est pas le seul facteur
+influençant le signal --- la pente de la droite de régression confirme
+que la forme du globule rouge joue un rôle non négligeable dans la
+formation du signal électrique mesuré par l'analyseur sanguin.
+
+\subsection{Conclusion}\label{conclusion}
+
+D'un point de vue physique :
+
+L'orientation influence fortement la manière dont le globule rouge
+interagit avec le champ électrique → donc elle modifie fortement le
+signal f.
+
+La forme du globule (volume réduit) joue aussi un rôle important, car
+elle modifie la déformation et donc la réponse électrique.
+
+La taille du globule (rayon) a un effet plus limité : elle modifie le
+signal, mais beaucoup moins que la forme et l'orientation.
+
+En résumé : Le signal f dépend surtout de la géométrie et de la position
+du globule, plus que de sa taille.
+
+\subsection{modeles linéaires simples et
+multiples}\label{modeles-linuxe9aires-simples-et-multiples}
+
+\section{raduis -\textgreater{} f}\label{raduis---f-1}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{modele\_radius }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(f }\SpecialCharTok{\textasciitilde{}}\NormalTok{ radius, }\AttributeTok{data =}\NormalTok{ data)}
+\FunctionTok{summary}\NormalTok{(modele\_radius)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = f ~ radius, data = data)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -13.293  -6.799  -3.033   4.801  36.022 
+## 
+## Coefficients:
+##             Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)  11.0643     3.0207   3.663 0.000255 ***
+## radius        1.1197     0.1576   7.103 1.63e-12 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 9.428 on 2275 degrees of freedom
+## Multiple R-squared:  0.0217, Adjusted R-squared:  0.02127 
+## F-statistic: 50.45 on 1 and 2275 DF,  p-value: 1.626e-12
+\end{verbatim}
+
+\subsection{Analyse}\label{analyse-2}
+
+Un modèle de régression linéaire simple a été ajusté pour expliquer le
+signal f en fonction du rayon du globule rouge. Le modèle estimé est :
+
+f=11.06+1.12×radius. f=11.06+1.12×radius.
+
+Le coefficient associé au rayon est positif et hautement significatif (p
+\textless{} 10⁻¹¹), indiquant qu'en moyenne, le signal f augmente
+lorsque le rayon du globule rouge augmente. Toutefois, le coefficient de
+détermination est faible (R² ≈ 2.17 \%), ce qui signifie que le rayon
+n'explique qu'une très faible part de la variabilité du signal f.~De
+plus, l'erreur résiduelle moyenne est élevée (≈ 9.4), confirmant que le
+rayon seul ne suffit pas pour prédire correctement le signal. Ces
+résultats suggèrent que, bien que le rayon ait un effet statistiquement
+significatif sur f, d'autres variables (notamment l'orientation et le
+volume réduit) doivent être prises en compte pour améliorer la
+modélisation du signal.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{model\_poly }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(f }\SpecialCharTok{\textasciitilde{}} \FunctionTok{poly}\NormalTok{(radius, }\DecValTok{2}\NormalTok{), }\AttributeTok{data =}\NormalTok{ data)}
+\FunctionTok{summary}\NormalTok{(model\_poly)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = f ~ poly(radius, 2), data = data)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -13.710  -6.933  -2.998   4.701  35.606 
+## 
+## Coefficients:
+##                  Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)       32.4741     0.1963 165.423  < 2e-16 ***
+## poly(radius, 2)1  66.9635     9.3675   7.149 1.18e-12 ***
+## poly(radius, 2)2  51.5445     9.3675   5.503 4.16e-08 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 9.367 on 2274 degrees of freedom
+## Multiple R-squared:  0.03455,    Adjusted R-squared:  0.0337 
+## F-statistic: 40.69 on 2 and 2274 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\section{orientation -\textgreater{} f}\label{orientation---f-1}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{modele\_orient }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(f }\SpecialCharTok{\textasciitilde{}}\NormalTok{ offplan\_orientation, }\AttributeTok{data =}\NormalTok{ data)}
+\FunctionTok{summary}\NormalTok{(modele\_orient)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = f ~ offplan_orientation, data = data)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -21.113  -4.293  -0.142   4.073  46.696 
+## 
+## Coefficients:
+##                     Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)          41.8515     0.2722  153.73   <2e-16 ***
+## offplan_orientation -11.8350     0.2860  -41.38   <2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 7.2 on 2275 degrees of freedom
+## Multiple R-squared:  0.4295, Adjusted R-squared:  0.4292 
+## F-statistic:  1712 on 1 and 2275 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\subsection{Analyse}\label{analyse-3}
+
+Un modèle de régression linéaire simple a été ajusté pour expliquer le
+signal f en fonction de l'orientation du globule rouge. Le modèle estimé
+est :
+
+f=41.85−11.84×offplan\_orientation. f=41.85−11.84×offplan\_orientation.
+
+Le coefficient associé à l'orientation est négatif et hautement
+significatif (p \textless{} 10⁻¹⁶), indiquant que le signal f diminue en
+moyenne lorsque l'orientation du globule rouge augmente. Le coefficient
+de détermination est élevé (R² ≈ 42.95 \%), ce qui signifie que
+l'orientation explique une part importante de la variabilité du signal
+f.~De plus, l'erreur résiduelle moyenne (≈ 7.2) est plus faible que dans
+le modèle basé uniquement sur le rayon, ce qui confirme que
+l'orientation est une variable bien plus pertinente pour modéliser le
+signal. Ces résultats montrent que l'orientation du globule rouge joue
+un rôle majeur dans la formation du signal électrique mesuré par
+l'analyseur sanguin.
+
+\section{offplan\_orientation\^{}2 -\textgreater{}
+f}\label{offplan_orientation2---f}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{model\_poly }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(f }\SpecialCharTok{\textasciitilde{}} \FunctionTok{poly}\NormalTok{(offplan\_orientation, }\DecValTok{2}\NormalTok{), }\AttributeTok{data =}\NormalTok{ data)}
+\FunctionTok{summary}\NormalTok{(model\_poly)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = f ~ poly(offplan_orientation, 2), data = data)
+## 
+## Residuals:
+##      Min       1Q   Median       3Q      Max 
+## -23.0601  -3.6904   0.3467   3.9472  24.8212 
+## 
+## Coefficients:
+##                                Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)                     32.4741     0.1443  224.99   <2e-16 ***
+## poly(offplan_orientation, 2)1 -297.9306     6.8875  -43.26   <2e-16 ***
+## poly(offplan_orientation, 2)2  100.2341     6.8875   14.55   <2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 6.888 on 2274 degrees of freedom
+## Multiple R-squared:  0.4781, Adjusted R-squared:  0.4776 
+## F-statistic:  1041 on 2 and 2274 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\section{reduced\_volume -\textgreater{} f}\label{reduced_volume---f-1}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{modele\_vol }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(f }\SpecialCharTok{\textasciitilde{}}\NormalTok{ reduced\_volume, }\AttributeTok{data =}\NormalTok{ data)}
+\FunctionTok{summary}\NormalTok{(modele\_vol)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = f ~ reduced_volume, data = data)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -17.182  -5.939  -1.939   4.269  31.437 
+## 
+## Coefficients:
+##                Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)      55.135      1.155   47.72   <2e-16 ***
+## reduced_volume  -31.076      1.564  -19.87   <2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 8.799 on 2275 degrees of freedom
+## Multiple R-squared:  0.1478, Adjusted R-squared:  0.1475 
+## F-statistic: 394.7 on 1 and 2275 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\subsection{Interpretation}\label{interpretation-1}
+
+Un modèle de régression linéaire simple a été ajusté pour expliquer le
+signal f en fonction du volume réduit du globule rouge. Le modèle estimé
+est :
+
+f=55.14−31.08×reduced\_volume. f=55.14−31.08×reduced\_volume.
+
+Le coefficient associé au volume réduit est négatif et hautement
+significatif (p \textless{} 10⁻¹⁶), indiquant que le signal f diminue en
+moyenne lorsque le volume réduit du globule rouge augmente. Le
+coefficient de détermination est modéré (R² ≈ 14.8 \%), ce qui montre
+que le volume réduit explique une part non négligeable, mais non
+majoritaire, de la variabilité du signal f.~L'erreur résiduelle moyenne
+(≈ 8.8) est plus faible que dans le modèle basé uniquement sur le rayon,
+mais plus élevée que dans celui basé sur l'orientation, confirmant que
+le volume réduit a une importance intermédiaire dans l'explication du
+signal. Ces résultats suggèrent que la forme du globule rouge (capturée
+par le volume réduit) joue un rôle significatif dans la formation du
+signal électrique, mais qu'elle doit être combinée avec d'autres
+variables, notamment l'orientation, pour obtenir une modélisation plus
+précise.
+
+\subsection{Conclusion}\label{conclusion-1}
+
+L'analyse des variables montre des niveaux d'explication et de précision
+différents selon le modèle considéré. La variable Orientation présente
+la meilleure performance explicative avec un R² de 0,429 et une erreur
+résiduelle de 7,2, ce qui traduit une importance très forte dans le
+modèle. La variable Volume réduit explique une part plus limitée de la
+variabilité (R² = 0,148) avec une erreur résiduelle de 8,8, ce qui
+correspond à une importance modérée. Enfin, la variable Rayon contribue
+faiblement à l'explication du phénomène étudié, avec un R² de 0,022 et
+une erreur résiduelle de 9,4, indiquant une importance faible.
+
+\#reduced\_volume\^{}2 -\textgreater{} f
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{model\_poly }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(f }\SpecialCharTok{\textasciitilde{}} \FunctionTok{poly}\NormalTok{(reduced\_volume, }\DecValTok{2}\NormalTok{), }\AttributeTok{data =}\NormalTok{ data)}
+\FunctionTok{summary}\NormalTok{(model\_poly)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = f ~ poly(reduced_volume, 2), data = data)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -16.216  -6.080  -1.912   4.278  32.403 
+## 
+## Coefficients:
+##                           Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)                32.4741     0.1841 176.404  < 2e-16 ***
+## poly(reduced_volume, 2)1 -174.8042     8.7843 -19.900  < 2e-16 ***
+## poly(reduced_volume, 2)2  -25.5705     8.7843  -2.911  0.00364 ** 
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 8.784 on 2274 degrees of freedom
+## Multiple R-squared:  0.151,  Adjusted R-squared:  0.1503 
+## F-statistic: 202.2 on 2 and 2274 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\section{raduis + offplan\_orientation +
+reduced\_volume}\label{raduis-offplan_orientation-reduced_volume}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{ modele\_global }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(f }\SpecialCharTok{\textasciitilde{}}\NormalTok{ radius }\SpecialCharTok{+}\NormalTok{ offplan\_orientation }\SpecialCharTok{+}\NormalTok{ reduced\_volume, }\AttributeTok{data =}\NormalTok{ data)}
+\FunctionTok{summary}\NormalTok{(modele\_global)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = f ~ radius + offplan_orientation + reduced_volume, 
+##     data = data)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -20.136  -3.757  -0.060   3.766  44.044 
+## 
+## Coefficients:
+##                     Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)          48.8907     2.2303  21.921  < 2e-16 ***
+## radius                0.8190     0.1022   8.016 1.73e-15 ***
+## offplan_orientation -12.0536     0.2397 -50.293  < 2e-16 ***
+## reduced_volume      -30.8927     1.0861 -28.445  < 2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 6.029 on 2273 degrees of freedom
+## Multiple R-squared:  0.6002, Adjusted R-squared:  0.5997 
+## F-statistic:  1138 on 3 and 2273 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\section{Interpretation}\label{interpretation-2}
+
+Un modèle de régression linéaire multiple a été ajusté pour expliquer le
+signal f à partir du rayon, de l'orientation et du volume réduit du
+globule rouge. Le modèle estimé est :
+
+f=48.89+0.82×radius−12.05×offplan\_orientation−30.89×reduced\_volume.
+f=48.89+0.82×radius−12.05×offplan\_orientation−30.89×reduced\_volume.
+
+Tous les coefficients sont hautement significatifs (p \textless{}
+10⁻¹⁵), ce qui montre que chacune des trois variables contribue de
+manière indépendante à l'explication du signal f. L'orientation et le
+volume réduit ont des effets négatifs marqués, indiquant que le signal
+diminue lorsque le globule devient plus incliné ou plus sphérique. Le
+rayon a un effet positif plus modéré. Le coefficient de détermination
+est élevé (R² ≈ 60 \%), ce qui signifie que le modèle explique une part
+importante de la variabilité du signal f.~De plus, l'erreur résiduelle
+moyenne (≈ 6.03) est plus faible que dans les modèles simples,
+confirmant que la prise en compte simultanée de ces trois variables
+améliore nettement la qualité de la prédiction. Ces résultats mettent en
+évidence que le signal f dépend principalement de la géométrie et de
+l'orientation du globule rouge, et qu'une approche multivariée est
+nécessaire pour en rendre compte correctement.
+
+\section{radius + offplan\_orientation + reduced\_volume +
+shear\_modulus + viscosity\_ratio + membrane\_viscosity -\textgreater{}
+f}\label{radius-offplan_orientation-reduced_volume-shear_modulus-viscosity_ratio-membrane_viscosity---f}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{modele\_global }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(f }\SpecialCharTok{\textasciitilde{}}\NormalTok{ radius }\SpecialCharTok{+}\NormalTok{ offplan\_orientation }\SpecialCharTok{+}\NormalTok{ reduced\_volume }\SpecialCharTok{+}\NormalTok{ shear\_modulus }\SpecialCharTok{+}\NormalTok{ viscosity\_ratio }\SpecialCharTok{+}\NormalTok{ membrane\_viscosity, }\AttributeTok{data =}\NormalTok{ data)}
+\FunctionTok{summary}\NormalTok{(modele\_global)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = f ~ radius + offplan_orientation + reduced_volume + 
+##     shear_modulus + viscosity_ratio + membrane_viscosity, data = data)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -18.244  -3.800   0.028   3.674  44.648 
+## 
+## Coefficients:
+##                       Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)          4.524e+01  2.257e+00  20.049   <2e-16 ***
+## radius               9.109e-01  1.018e-01   8.950   <2e-16 ***
+## offplan_orientation -1.210e+01  2.339e-01 -51.739   <2e-16 ***
+## reduced_volume      -3.171e+01  1.067e+00 -29.718   <2e-16 ***
+## shear_modulus       -2.174e+04  1.121e+04  -1.939   0.0526 .  
+## viscosity_ratio      1.942e-01  1.824e-02  10.646   <2e-16 ***
+## membrane_viscosity   1.185e+06  7.179e+05   1.651   0.0989 .  
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 5.883 on 2270 degrees of freedom
+## Multiple R-squared:  0.6199, Adjusted R-squared:  0.6189 
+## F-statistic:   617 on 6 and 2270 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\section{adius + offplan\_orientation + reduced\_volume +
+viscosity\_ratio -\textgreater{}
+f}\label{adius-offplan_orientation-reduced_volume-viscosity_ratio---f}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{modele\_global }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(f }\SpecialCharTok{\textasciitilde{}}\NormalTok{ radius }\SpecialCharTok{+}\NormalTok{ offplan\_orientation }\SpecialCharTok{+}\NormalTok{ reduced\_volume }\SpecialCharTok{+}\NormalTok{ viscosity\_ratio , }\AttributeTok{data =}\NormalTok{ data)}
+\FunctionTok{summary}\NormalTok{(modele\_global)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = f ~ radius + offplan_orientation + reduced_volume + 
+##     viscosity_ratio, data = data)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -18.181  -3.720  -0.023   3.620  44.620 
+## 
+## Coefficients:
+##                      Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)          44.39510    2.21988  19.999   <2e-16 ***
+## radius                0.95073    0.10058   9.453   <2e-16 ***
+## offplan_orientation -12.11179    0.23415 -51.726   <2e-16 ***
+## reduced_volume      -31.88190    1.06493 -29.938   <2e-16 ***
+## viscosity_ratio       0.19182    0.01823  10.520   <2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 5.889 on 2272 degrees of freedom
+## Multiple R-squared:  0.6188, Adjusted R-squared:  0.6181 
+## F-statistic:   922 on 4 and 2272 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\section{shear\_modulus + membrane\_viscosity -\textgreater{}
+f}\label{shear_modulus-membrane_viscosity---f}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{modele\_global }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(f }\SpecialCharTok{\textasciitilde{}}\NormalTok{ shear\_modulus }\SpecialCharTok{+}\NormalTok{ membrane\_viscosity, }\AttributeTok{data =}\NormalTok{ data)}
+\FunctionTok{summary}\NormalTok{(modele\_global)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = f ~ shear_modulus + membrane_viscosity, data = data)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -14.594  -6.740  -2.935   4.641  35.122 
+## 
+## Coefficients:
+##                      Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)         3.335e+01  4.119e-01  80.981  < 2e-16 ***
+## shear_modulus      -6.349e+04  1.777e+04  -3.573  0.00036 ***
+## membrane_viscosity  2.287e+06  1.156e+06   1.979  0.04798 *  
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 9.498 on 2274 degrees of freedom
+## Multiple R-squared:  0.007422,   Adjusted R-squared:  0.006549 
+## F-statistic: 8.502 on 2 and 2274 DF,  p-value: 0.0002095
+\end{verbatim}
+
+\section{radius + offplan\_orientation + offplan\_orientation\^{}2 +
+reduced\_volume + reduced\_volume\^{}2 + offplan\_orientation *
+reduced\_volume}\label{radius-offplan_orientation-offplan_orientation2-reduced_volume-reduced_volume2-offplan_orientation-reduced_volume}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# I(...) permet de dire à R de calculer le carré mathématique}
+\NormalTok{model\_poly }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(f }\SpecialCharTok{\textasciitilde{}}\NormalTok{ radius }\SpecialCharTok{+} 
+\NormalTok{                   offplan\_orientation }\SpecialCharTok{+} \FunctionTok{I}\NormalTok{(offplan\_orientation}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{) }\SpecialCharTok{+} 
+\NormalTok{                   reduced\_volume }\SpecialCharTok{+} \FunctionTok{I}\NormalTok{(reduced\_volume}\SpecialCharTok{\^{}}\DecValTok{2}\NormalTok{) }\SpecialCharTok{+}
+\NormalTok{                   offplan\_orientation }\SpecialCharTok{*}\NormalTok{ reduced\_volume, }\CommentTok{\# Interaction Orientation/Volume}
+                 \AttributeTok{data =}\NormalTok{ data)}
+
+\FunctionTok{summary}\NormalTok{(model\_poly)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = f ~ radius + offplan_orientation + I(offplan_orientation^2) + 
+##     reduced_volume + I(reduced_volume^2) + offplan_orientation * 
+##     reduced_volume, data = data)
+## 
+## Residuals:
+##      Min       1Q   Median       3Q      Max 
+## -25.6924  -2.8457   0.4126   3.1088  16.8730 
+## 
+## Coefficients:
+##                                    Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)                         59.7190     4.8057  12.427  < 2e-16 ***
+## radius                               0.5488     0.0895   6.132 1.02e-09 ***
+## offplan_orientation                -51.7877     1.4651 -35.347  < 2e-16 ***
+## I(offplan_orientation^2)             6.7370     0.3997  16.853  < 2e-16 ***
+## reduced_volume                      -9.2000    11.8020  -0.780    0.436    
+## I(reduced_volume^2)                -35.2652     7.7880  -4.528 6.26e-06 ***
+## offplan_orientation:reduced_volume  40.1483     1.7499  22.943  < 2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 5.203 on 2270 degrees of freedom
+## Multiple R-squared:  0.7026, Adjusted R-squared:  0.7019 
+## F-statistic:   894 on 6 and 2270 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\subsection{SÉLECTION AUTOMATIQUE (Stepwise
+``Both'')}\label{suxe9lection-automatique-stepwise-both}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# On crée un tableau propre pour la modélisation}
+\NormalTok{data\_model }\OtherTok{\textless{}{-}} \FunctionTok{cbind}\NormalTok{(vars\_input, }\AttributeTok{f=}\NormalTok{data}\SpecialCharTok{$}\NormalTok{f)}
+
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# 2. DÉFINITION DES MODÈLES EXTRÊMES}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+
+\CommentTok{\# Modèle VIDE (Intercept seul) : La pire prédiction (juste la moyenne)}
+\NormalTok{model\_null }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(f }\SpecialCharTok{\textasciitilde{}} \DecValTok{1}\NormalTok{, }\AttributeTok{data =}\NormalTok{ data\_model)}
+
+\CommentTok{\# Modèle COMPLET (Toutes les variables) : Le point de départ}
+\NormalTok{model\_full }\OtherTok{\textless{}{-}} \FunctionTok{lm}\NormalTok{(f }\SpecialCharTok{\textasciitilde{}}\NormalTok{ ., }\AttributeTok{data =}\NormalTok{ data\_model) }\CommentTok{\# Le "." veut dire "toutes les autres colonnes"}
+
+\FunctionTok{print}\NormalTok{(}\StringTok{"{-}{-}{-} Résumé du Modèle COMPLET (Toutes variables) {-}{-}{-}"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] "--- Résumé du Modèle COMPLET (Toutes variables) ---"
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(model\_full)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = f ~ ., data = data_model)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -18.244  -3.800   0.028   3.674  44.648 
+## 
+## Coefficients:
+##                       Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)          4.524e+01  2.257e+00  20.049   <2e-16 ***
+## viscosity_ratio      1.942e-01  1.824e-02  10.646   <2e-16 ***
+## shear_modulus       -2.174e+04  1.121e+04  -1.939   0.0526 .  
+## reduced_volume      -3.171e+01  1.067e+00 -29.718   <2e-16 ***
+## offplan_orientation -1.210e+01  2.339e-01 -51.739   <2e-16 ***
+## membrane_viscosity   1.185e+06  7.179e+05   1.651   0.0989 .  
+## radius               9.109e-01  1.018e-01   8.950   <2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 5.883 on 2270 degrees of freedom
+## Multiple R-squared:  0.6199, Adjusted R-squared:  0.6189 
+## F-statistic:   617 on 6 and 2270 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# 3. SÉLECTION AUTOMATIQUE (Méthode Stepwise AIC)}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# La fonction step() va chercher le meilleur équilibre entre Erreur et Complexité}
+\CommentTok{\# direction="both" : Il peut ajouter ou enlever des variables}
+\FunctionTok{print}\NormalTok{(}\StringTok{"{-}{-}{-} Démarrage de la sélection Stepwise {-}{-}{-}"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] "--- Démarrage de la sélection Stepwise ---"
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{model\_best }\OtherTok{\textless{}{-}} \FunctionTok{step}\NormalTok{(model\_full, }\AttributeTok{direction =} \StringTok{"both"}\NormalTok{, }\AttributeTok{trace =} \DecValTok{0}\NormalTok{) }
+\CommentTok{\# (trace=0 cache les calculs intermédiaires, mets trace=1 pour voir le travail de R)}
+
+\FunctionTok{print}\NormalTok{(}\StringTok{"{-}{-}{-} RÉSULTAT FINAL : MEILLEUR MODÈLE SÉLECTIONNÉ {-}{-}{-}"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## [1] "--- RÉSULTAT FINAL : MEILLEUR MODÈLE SÉLECTIONNÉ ---"
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{summary}\NormalTok{(model\_best)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## 
+## Call:
+## lm(formula = f ~ viscosity_ratio + shear_modulus + reduced_volume + 
+##     offplan_orientation + membrane_viscosity + radius, data = data_model)
+## 
+## Residuals:
+##     Min      1Q  Median      3Q     Max 
+## -18.244  -3.800   0.028   3.674  44.648 
+## 
+## Coefficients:
+##                       Estimate Std. Error t value Pr(>|t|)    
+## (Intercept)          4.524e+01  2.257e+00  20.049   <2e-16 ***
+## viscosity_ratio      1.942e-01  1.824e-02  10.646   <2e-16 ***
+## shear_modulus       -2.174e+04  1.121e+04  -1.939   0.0526 .  
+## reduced_volume      -3.171e+01  1.067e+00 -29.718   <2e-16 ***
+## offplan_orientation -1.210e+01  2.339e-01 -51.739   <2e-16 ***
+## membrane_viscosity   1.185e+06  7.179e+05   1.651   0.0989 .  
+## radius               9.109e-01  1.018e-01   8.950   <2e-16 ***
+## ---
+## Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+## 
+## Residual standard error: 5.883 on 2270 degrees of freedom
+## Multiple R-squared:  0.6199, Adjusted R-squared:  0.6189 
+## F-statistic:   617 on 6 and 2270 DF,  p-value: < 2.2e-16
+\end{verbatim}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\CommentTok{\# 4. COMPARAISON DES CRITÈRES}
+\CommentTok{\# {-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}{-}}
+\FunctionTok{library}\NormalTok{(tidyverse)  }\CommentTok{\# Pour bind\_rows, select, mutate}
+\FunctionTok{library}\NormalTok{(broom)      }\CommentTok{\# Pour glance (extraire les R2 et AIC)}
+
+\CommentTok{\# On compare le modèle avec tout (Full) et le modèle optimisé (Best)}
+
+\CommentTok{\# Fonction pour extraire les critères}
+\NormalTok{get\_criteria }\OtherTok{\textless{}{-}} \ControlFlowTok{function}\NormalTok{(model, name) \{}
+  \FunctionTok{glance}\NormalTok{(model) }\SpecialCharTok{\%\textgreater{}\%} 
+    \FunctionTok{select}\NormalTok{(adj.r.squared, AIC, BIC, sigma) }\SpecialCharTok{\%\textgreater{}\%} \CommentTok{\# sigma est l\textquotesingle{}erreur résiduelle (RMSE)}
+    \FunctionTok{mutate}\NormalTok{(}\AttributeTok{Modele =}\NormalTok{ name) }\SpecialCharTok{\%\textgreater{}\%}
+    \FunctionTok{relocate}\NormalTok{(Modele)}
+\NormalTok{\}}
+
+\NormalTok{comparaison }\OtherTok{\textless{}{-}} \FunctionTok{bind\_rows}\NormalTok{(}
+  \FunctionTok{get\_criteria}\NormalTok{(model\_full, }\StringTok{"Modèle Complet (6 vars)"}\NormalTok{),}
+  \FunctionTok{get\_criteria}\NormalTok{(model\_best, }\StringTok{"Modèle Sélectionné (Stepwise)"}\NormalTok{)}
+\NormalTok{)}
+
+\FunctionTok{print}\NormalTok{(comparaison)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{verbatim}
+## # A tibble: 2 x 5
+##   Modele                        adj.r.squared    AIC    BIC sigma
+##   <chr>                                 <dbl>  <dbl>  <dbl> <dbl>
+## 1 Modèle Complet (6 vars)               0.619 14541. 14587.  5.88
+## 2 Modèle Sélectionné (Stepwise)         0.619 14541. 14587.  5.88
+\end{verbatim}
+
+La procédure de sélection automatique (Stepwise AIC) appliquée au modèle
+linéaire multiple a conservé l'intégralité des 6 variables d'entrée.
+Cela indique que chaque paramètre physique, même ceux ayant des
+coefficients faibles , contribue de manière significative à
+l'explication du signal f Cependant, le pouvoir explicatif global
+plafonne à un R ajusteˊ2 de 0.619. L'approche linéaire, même optimale,
+échoue à capturer près de 40\% de la variabilité du signal, confirmant
+la nécessité d'introduire des non-linéarités (polynômes) ou des
+interactions pour améliorer la prédiction. L'ACI et le BIC sont des
+criters de selection de modèles qui pénalisent la complexité pour eviter
+le sur-apprentissage. Un score plus faible indique un meilleur compromis
+entre la qualité d'ajustement et la parcimonie du modèle.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\CommentTok{\#Factoshiny(df\_clean)}
+\end{Highlighting}
+\end{Shaded}
+
+
+\end{document}

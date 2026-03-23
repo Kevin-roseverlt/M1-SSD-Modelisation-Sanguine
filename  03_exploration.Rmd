@@ -1,9 +1,8 @@
- ---
+---
 title: "Exploration des données – Analyseurs sanguins"
 author: "Kevin-Roseverlt"
-date: "`r Sys.Date()`"
 output: 
-pdf_document: 
+ pdf_document: 
   latex_engine: xelatex
 ---
 
@@ -17,11 +16,28 @@ Ce document présente l’exploration statistique du jeu de données issu de sim
 portant sur les analyseurs sanguins. L’objectif est de comprendre les relations entre les propriétés
 physiques des globules rouges et le signal électrique mesuré.
 
+
+
+```{r}
+#install.packages("FactoMineR")
+#nstall.packages("factoextra")
+#nstall.packages("Factoshiny")
+library(Factoshiny)
+library(FactoMineR)
+library(factoextra)
+library(tidyverse)
+```
+
+
 # Chargement des données 
 ```{r}
 setwd("~/M1-SSD-Modelisation-Sanguine")
 data <- read_csv("data/dataset.csv")
 head(data)
+
+# Création du dataframe propre (sans texte)
+df_clean <- read_csv("data/dataset.csv") %>%
+  select(-Directory, -NO)
 
 ```
 
@@ -31,8 +47,8 @@ head(data)
 ```
 # Presentation des variables
 ```{r don}
-str(data)
-summary(data)
+str(df_clean)
+summary(df_clean)
 ```
 # Separetion entrées/sorties
 
@@ -54,20 +70,20 @@ summary(Y)
 
 ```{r desc, fig.width=10, fig.height=6}
 # Vérification de sécurité : on s'assure que X est bien un format standard
-X_num <- as.data.frame(X)
+vars_input <- as.data.frame(X)
 
 par(mfrow=c(2,3))
 
 for(i in 1:6){
   # 1. On vérifie si la colonne est bien numérique avant de tracer
-  if(is.numeric(X_num[[i]])) {
-    hist(X_num[[i]], 
+  if(is.numeric( vars_input[[i]])) {
+    hist( vars_input[[i]], 
          col="skyblue", 
-         main=colnames(X_num)[i], # Titre = Nom de la colonne
+         main=colnames( vars_input)[i], # Titre = Nom de la colonne
          xlab="Valeur", 
          breaks=30) # breaks=30 fait des barres plus fines, c'est plus joli
   } else {
-    plot(1, 1, type="n", main=paste(colnames(X_num)[i], "(Non Numérique)"))
+    plot(1, 1, type="n", main=paste(colnames( vars_input)[i], "(Non Numérique)"))
     text(1, 1, "Erreur: Données Texte")
   }
 }
@@ -77,20 +93,20 @@ for(i in 1:6){
 
 ```{r sortie}
  # Vérification de sécurité : on s'assure que X est bien un format standard
-Y_num <- as.data.frame(Y)
+vars_output <- as.data.frame(Y)
 
 par(mfrow=c(2,3))
 
 for(i in 1:5){
   # 1. On vérifie si la colonne est bien numérique avant de tracer
-  if(is.numeric(Y_num[[i]])) {
-    hist(Y_num[[i]], 
+  if(is.numeric(vars_output[[i]])) {
+    hist(vars_output[[i]], 
          col="skyblue", 
-         main=colnames(Y_num)[i], # Titre = Nom de la colonne
+         main=colnames(vars_output)[i], # Titre = Nom de la colonne
          xlab="Valeur", 
          breaks=30) # breaks=30 fait des barres plus fines, c'est plus joli
   } else {
-    plot(1, 1, type="n", main=paste(colnames(Y_num)[i], "(Non Numérique)"))
+    plot(1, 1, type="n", main=paste(colnames(vars_output)[i], "(Non Numérique)"))
     text(1, 1, "Erreur: Données Texte")
   }
 }
@@ -100,21 +116,34 @@ for(i in 1:5){
 
 # Correlations
 ```{r correlations}
-cor(X_num, Y_num)
+cor(vars_input, vars_output)
 
 ```
-
+# -----------------------------------------------------------------------------
+# 5. MATRICES DE CORRÉLATION (Pearson vs Spearman)
+# -----------------------------------------------------------------------------
 ```{r correlations_graphe}
 library(corrplot)
+library(ggcorrplot)
 
-cor_XY <- cor(X_num, Y_num)
+ # A. PEARSON (Linéaire)
+# C'est ce qu'on a fait avant. Mesure les liens de type ligne droite.
+corr_pearson <- cor(df_clean, method = "pearson")
 
-corrplot(cor_XY,
-         method = "color",
-         tl.col = "black",
-         tl.srt = 45,
-         addCoef.col = "black",
-         col = colorRampPalette(c("blue", "white", "red"))(200))
+p_pearson <- ggcorrplot(corr_pearson, method = "square", type = "lower", 
+           lab = TRUE, lab_size = 3, title = "Corrélation de PEARSON (Linéaire)",
+           colors = c("#E46726", "white", "#6D9EC1"))
+print(p_pearson)
+
+# B. SPEARMAN (Monotone / Rang)
+# C'est nouveau ! Mesure si les variables "montent ensemble" même si ce n'est pas une ligne droite.
+# Très utile si la relation est courbe.
+corr_spearman <- cor(df_clean, method = "spearman")
+
+p_spearman <- ggcorrplot(corr_spearman, method = "square", type = "lower", 
+           lab = TRUE, lab_size = 3, title = "Corrélation de SPEARMAN (Rang)",
+           colors = c("#E46726", "white", "#6D9EC1"))
+print(p_spearman)
 ```
 
 #- Analyse
@@ -123,6 +152,10 @@ L’analyse de la matrice de corrélation entre les variables d’entrée (propr
 Par ailleurs, l’orientation du globule (offplan_orientation) est fortement corrélée négativement avec f (−0.66) et h (−0.56), ce qui indique qu’elle influence significativement l’amplitude du signal.
 Enfin, le volume réduit (reduced_volume) montre une corrélation positive notable avec h (+0.58), suggérant que la forme du globule rouge affecte également certaines caractéristiques du signal.
 En revanche, des variables telles que la viscosité interne et le module de cisaillement semblent avoir une influence linéaire plus limitée.
+
+
+
+# raduis -> f
 
 ```{r graphe_vs_r}
 library(ggplot2)
@@ -138,10 +171,11 @@ ggplot(data, aes(x = radius, y = f)) +
 ```
 
 
-# Interpretation 
+## Interpretation 
 
 Le graphique représentant la relation entre le rayon du globule rouge et le signal f met en évidence une tendance légèrement croissante : en moyenne, le signal f augmente faiblement lorsque le rayon augmente. Toutefois, la dispersion importante des points montre que, pour une même valeur de rayon, le signal peut varier considérablement. Cela indique que le rayon, bien qu’ayant un effet sur le signal, ne suffit pas à lui seul pour expliquer sa variabilité, et que d’autres propriétés du globule rouge jouent également un rôle significatif dans la formation du signal électrique mesuré.
 
+# Orientation -> f
 
 ```{r graphe_vs_orientatrion}
 
@@ -154,9 +188,24 @@ ggplot(data, aes(x = offplan_orientation, y = f)) +
   theme_minimal()
 ```
 
-# Analyse
+
+## Analyse
 
 Le graphique représentant la relation entre l’orientation du globule rouge et le signal f met en évidence une tendance clairement décroissante. En moyenne, le signal f diminue lorsque l’orientation du globule augmente, ce qui indique une corrélation négative marquée entre ces deux variables. Bien que le nuage de points présente une dispersion importante — montrant que l’orientation n’est pas le seul facteur influençant le signal — la pente de la droite de régression confirme que l’orientation du globule rouge joue un rôle déterminant dans la formation du signal électrique mesuré par l’analyseur sanguin.
+
+```{r graphe_vs_orientatrion1}
+ggplot(df_clean, aes(x = offplan_orientation, y = f)) +
+  geom_point(alpha = 0.4) +
+  # Modèle Linéaire (Bleu)
+  geom_smooth(method = "lm", formula = y ~ x, color = "blue", se = FALSE) +
+  # Modèle Polynomial degré 2 (Rouge) -> La Parabole
+  geom_smooth(method = "lm", formula = y ~ poly(x, 2), color = "red", se = FALSE) +
+  labs(title = "Comparaison : Droite (Bleu) vs Courbe (Rouge)") +
+  theme_minimal()
+```
+
+
+# Reduced_volume -> f
 
 ```{r graphe_vs_volume}
 ggplot(data, aes(x = reduced_volume, y = f)) +
@@ -169,11 +218,26 @@ ggplot(data, aes(x = reduced_volume, y = f)) +
 
 ```
 
-# Analyse
+
+
+
+```{r graphe_vs_volume1}
+ ggplot(df_clean, aes(x = reduced_volume, y = f)) +
+  geom_point(alpha = 0.4) +
+  # Modèle Linéaire (Bleu)
+  geom_smooth(method = "lm", formula = y ~ x, color = "blue", se = FALSE) +
+  # Modèle Polynomial degré 2 (Rouge) -> La Parabole
+  geom_smooth(method = "lm", formula = y ~ poly(x, 2), color = "red", se = FALSE) +
+  labs(title = "Comparaison : Droite (Bleu) vs Courbe (Rouge)") +
+  theme_minimal()
+```
+
+
+## Analyse
 
 Le graphique représentant la relation entre le volume réduit du globule rouge et le signal f met en évidence une tendance clairement décroissante. En moyenne, le signal f diminue lorsque le volume réduit augmente, ce qui traduit une corrélation négative modérée entre ces deux variables. Bien que le nuage de points présente une dispersion importante — indiquant que le volume réduit n’est pas le seul facteur influençant le signal — la pente de la droite de régression confirme que la forme du globule rouge joue un rôle non négligeable dans la formation du signal électrique mesuré par l’analyseur sanguin.
 
-# Conclusion 
+## Conclusion 
 
 D’un point de vue physique :
 
@@ -186,7 +250,11 @@ La taille du globule (rayon) a un effet plus limité : elle modifie le signal, m
 En résumé :
 Le signal f dépend surtout de la géométrie et de la position du globule, plus que de sa taille.
 
-# Regression linéaire simples
+
+## modeles linéaires simples et multiples ## 
+
+# raduis -> f
+
 ```{r f_rayon}
 
 modele_radius <- lm(f ~ radius, data = data)
@@ -195,7 +263,7 @@ summary(modele_radius)
 ```
 
 
-# Analyse
+## Analyse
 Un modèle de régression linéaire simple a été ajusté pour expliquer le signal f en fonction du rayon du globule rouge. Le modèle estimé est :
 
 f=11.06+1.12×radius.
@@ -205,14 +273,22 @@ Le coefficient associé au rayon est positif et hautement significatif (p < 10�
 Toutefois, le coefficient de détermination est faible (R² ≈ 2.17 %), ce qui signifie que le rayon n’explique qu’une très faible part de la variabilité du signal f. De plus, l’erreur résiduelle moyenne est élevée (≈ 9.4), confirmant que le rayon seul ne suffit pas pour prédire correctement le signal.
 Ces résultats suggèrent que, bien que le rayon ait un effet statistiquement significatif sur f, d’autres variables (notamment l’orientation et le volume réduit) doivent être prises en compte pour améliorer la modélisation du signal.
 
+```{r}
+model_poly <- lm(f ~ poly(radius, 2), data = data)
+summary(model_poly)
+```
+
+
+
+# orientation -> f
+
 ```{r f_orient}
 modele_orient <- lm(f ~ offplan_orientation, data = data)
 summary(modele_orient)
 
-
 ```
 
-# Analyse
+## Analyse
 
 Un modèle de régression linéaire simple a été ajusté pour expliquer le signal f en fonction de l’orientation du globule rouge. Le modèle estimé est :
 
@@ -224,13 +300,22 @@ Le coefficient de détermination est élevé (R² ≈ 42.95 %), ce qui signifie 
 Ces résultats montrent que l’orientation du globule rouge joue un rôle majeur dans la formation du signal électrique mesuré par l’analyseur sanguin.
 
 
+# offplan_orientation^2 -> f
+
+```{r}
+model_poly <- lm(f ~ poly(offplan_orientation, 2), data = data)
+summary(model_poly)
+```
+
+# reduced_volume -> f
+
 ```{r f_vol}
- modele_vol <- lm(f ~ reduced_volume, data = data)
+modele_vol <- lm(f ~ reduced_volume, data = data)
 summary(modele_vol)
 
 ```
 
-# Interpretation
+## Interpretation
 Un modèle de régression linéaire simple a été ajusté pour expliquer le signal f en fonction du volume réduit du globule rouge. Le modèle estimé est :
 
 f=55.14−31.08×reduced_volume.
@@ -241,9 +326,19 @@ Le coefficient de détermination est modéré (R² ≈ 14.8 %), ce qui montre qu
 Ces résultats suggèrent que la forme du globule rouge (capturée par le volume réduit) joue un rôle significatif dans la formation du signal électrique, mais qu’elle doit être combinée avec d’autres variables, notamment l’orientation, pour obtenir une modélisation plus précise.
 
 
-# Conclusion
+## Conclusion
 L’analyse des variables montre des niveaux d’explication et de précision différents selon le modèle considéré. La variable Orientation présente la meilleure performance explicative avec un R² de 0,429 et une erreur résiduelle de 7,2, ce qui traduit une importance très forte dans le modèle. La variable Volume réduit explique une part plus limitée de la variabilité (R² = 0,148) avec une erreur résiduelle de 8,8, ce qui correspond à une importance modérée. Enfin, la variable Rayon contribue faiblement à l’explication du phénomène étudié, avec un R² de 0,022 et une erreur résiduelle de 9,4, indiquant une importance faible.
 
+
+#reduced_volume^2 -> f
+
+```{r}
+model_poly <- lm(f ~ poly(reduced_volume, 2), data = data)
+summary(model_poly)
+```
+
+
+# raduis + offplan_orientation + reduced_volume
 ```{r reg_multi}
  modele_global <- lm(f ~ radius + offplan_orientation + reduced_volume, data = data)
 summary(modele_global)
@@ -262,53 +357,116 @@ L’orientation et le volume réduit ont des effets négatifs marqués, indiquan
 Le coefficient de détermination est élevé (R² ≈ 60 %), ce qui signifie que le modèle explique une part importante de la variabilité du signal f. De plus, l’erreur résiduelle moyenne (≈ 6.03) est plus faible que dans les modèles simples, confirmant que la prise en compte simultanée de ces trois variables améliore nettement la qualité de la prédiction.
 Ces résultats mettent en évidence que le signal f dépend principalement de la géométrie et de l’orientation du globule rouge, et qu’une approche multivariée est nécessaire pour en rendre compte correctement.
 
-```{r}
+
+# radius + offplan_orientation + reduced_volume + shear_modulus + viscosity_ratio + membrane_viscosity -> f
+
+```{r reg_multi1}
 modele_global <- lm(f ~ radius + offplan_orientation + reduced_volume + shear_modulus + viscosity_ratio + membrane_viscosity, data = data)
 summary(modele_global)
 ```
 
-
-
-```{r}
+# adius + offplan_orientation + reduced_volume + viscosity_ratio -> f
+```{r reg_multi2}
 modele_global <- lm(f ~ radius + offplan_orientation + reduced_volume + viscosity_ratio , data = data)
 summary(modele_global)
 ```
 
-```{r}
+# shear_modulus + membrane_viscosity -> f
+```{r reg_multi3}
 modele_global <- lm(f ~ shear_modulus + membrane_viscosity, data = data)
 summary(modele_global)
 ```
 
-
+# radius + offplan_orientation + offplan_orientation^2 + reduced_volume + reduced_volume^2 + offplan_orientation * reduced_volume
 ```{r resume}
-library(rlang)
-library(ggplot2)
-# Préparer le tableau des coefficients
-tab_coef_multi <- data.frame(
-  term = c("(Intercept)", "radius", "offplan_orientation", "reduced_volume"),
-  estimate = c(48.8907, 0.8190, -12.0536, -30.8927),
-  std_error = c(2.2303, 0.1022, 0.2397, 1.0861),
-  t_value = c(21.921, 8.016, -50.293, -28.445),
-  p_value = c("<2e-16", "1.73e-15", "<2e-16", "<2e-16")
-)
+# I(...) permet de dire à R de calculer le carré mathématique
+model_poly <- lm(f ~ radius + 
+                   offplan_orientation + I(offplan_orientation^2) + 
+                   reduced_volume + I(reduced_volume^2) +
+                   offplan_orientation * reduced_volume, # Interaction Orientation/Volume
+                 data = data)
 
-# Convertir en matrice pour affichage graphique
-tab_mat <- rbind(
-  colnames(tab_coef_multi),
-  as.matrix(tab_coef_multi)
-)
-
-# Dessiner le tableau en image
-par(mar = c(0, 0, 2, 0))
-plot.new()
-text(0.5, 0.95, "Coefficients du modèle multiple : f ~ radius + orientation + volume réduit", cex = 1.1)
-
-# Affichage du tableau
-text(0.1, 0.8, paste(tab_mat[1, ], collapse = "   |   "), adj = 0)
-
-y_pos <- seq(0.7, 0.2, length.out = nrow(tab_mat) - 1)
-for (i in 2:nrow(tab_mat)) {
-  text(0.1, y_pos[i - 1], paste(tab_mat[i, ], collapse = "   |   "), adj = 0)
-}
+summary(model_poly)
 
 ```
+
+ 
+## SÉLECTION AUTOMATIQUE (Stepwise "Both")
+
+```{r}
+# On crée un tableau propre pour la modélisation
+data_model <- cbind(vars_input, f=data$f)
+
+# -----------------------------------------------------------------------------
+# 2. DÉFINITION DES MODÈLES EXTRÊMES
+# -----------------------------------------------------------------------------
+
+# Modèle VIDE (Intercept seul) : La pire prédiction (juste la moyenne)
+model_null <- lm(f ~ 1, data = data_model)
+
+# Modèle COMPLET (Toutes les variables) : Le point de départ
+model_full <- lm(f ~ ., data = data_model) # Le "." veut dire "toutes les autres colonnes"
+
+print("--- Résumé du Modèle COMPLET (Toutes variables) ---")
+summary(model_full)
+```
+
+
+```{r}
+# -----------------------------------------------------------------------------
+# 3. SÉLECTION AUTOMATIQUE (Méthode Stepwise AIC)
+# -----------------------------------------------------------------------------
+# La fonction step() va chercher le meilleur équilibre entre Erreur et Complexité
+# direction="both" : Il peut ajouter ou enlever des variables
+print("--- Démarrage de la sélection Stepwise ---")
+
+model_best <- step(model_full, direction = "both", trace = 0) 
+# (trace=0 cache les calculs intermédiaires, mets trace=1 pour voir le travail de R)
+
+print("--- RÉSULTAT FINAL : MEILLEUR MODÈLE SÉLECTIONNÉ ---")
+summary(model_best)
+```
+
+
+```{r}
+# -----------------------------------------------------------------------------
+# 4. COMPARAISON DES CRITÈRES
+# -----------------------------------------------------------------------------
+library(tidyverse)  # Pour bind_rows, select, mutate
+library(broom)      # Pour glance (extraire les R2 et AIC)
+
+# On compare le modèle avec tout (Full) et le modèle optimisé (Best)
+
+# Fonction pour extraire les critères
+get_criteria <- function(model, name) {
+  glance(model) %>% 
+    select(adj.r.squared, AIC, BIC, sigma) %>% # sigma est l'erreur résiduelle (RMSE)
+    mutate(Modele = name) %>%
+    relocate(Modele)
+}
+
+comparaison <- bind_rows(
+  get_criteria(model_full, "Modèle Complet (6 vars)"),
+  get_criteria(model_best, "Modèle Sélectionné (Stepwise)")
+)
+
+print(comparaison)
+```
+ La procédure de sélection automatique (Stepwise AIC) appliquée au modèle linéaire multiple a conservé l'intégralité des 6 variables d'entrée. Cela indique que chaque paramètre physique, même ceux ayant des coefficients faibles , contribue de manière significative à l'explication du signal f
+Cependant, le pouvoir explicatif global plafonne à un R ajusteˊ2 de 0.619. L'approche linéaire, même optimale, échoue à capturer près de 40% de la variabilité du signal, confirmant la nécessité d'introduire des non-linéarités (polynômes) ou des interactions pour améliorer la prédiction.
+L'ACI et le BIC sont des criters de selection de modèles qui pénalisent la complexité pour eviter le sur-apprentissage. Un score plus faible indique un meilleur compromis entre la qualité d'ajustement et la parcimonie du modèle.
+
+
+```{r}
+
+#Factoshiny(df_clean)
+
+```
+
+
+
+
+
+
+
+
