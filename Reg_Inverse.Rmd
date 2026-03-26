@@ -1,0 +1,337 @@
+---
+title: "Modelisation_inverse"
+author: "KevinRoseverlt"
+date: "2026-03-26"
+output: 
+  pdf_document:
+    latex_engine: xelatex
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(Factoshiny)
+library(FactoMineR)
+library(tidyverse)
+library(ggcorrplot)
+```
+
+```{r}
+setwd("~/M1-SSD-Modelisation-Sanguine")
+data <- read.csv("data/dataset.csv")
+head(data)
+
+# Création du dataframe propre (sans texte)
+df_clean <- read_csv("data/dataset.csv") %>%
+  select(-Directory, -NO)
+
+X <- data[, 3:8]
+Y <- data[, 9:13]
+vars_input <- as.data.frame(X)
+vars_output <- as.data.frame(Y)
+```
+
+
+# 1. SÉPARATION EN TRAIN / TEST (À faire AVANT de centrer/réduire)
+
+```{r}
+set.seed(123) # Pour avoir toujours la même séparation
+n_lignes <- nrow(vars_input)
+index_train <- sample(1:n_lignes, 0.7 * n_lignes) # 80% pour l'entraînement
+
+# Séparation des Inputs
+X_train <- vars_input[index_train, ]
+X_test  <- vars_input[-index_train, ]
+
+# Séparation des Outputs (pour garder les cibles correspondantes)
+Y_train <- vars_output[index_train, ]
+Y_test  <- vars_output[-index_train, ]
+
+# Création du data frame complet pour l'entraînement
+train_data <- cbind(X_train, Y_train)
+
+# Création du data frame complet pour le test (utile pour les prédictions plus tard)
+test_data <- cbind(X_test, Y_test)
+```
+
+
+
+
+### FAMILLE DE MODELES ###
+
+
+## 1.Regression Linéaire Simple ##
+
+ Un modèle de régression linéaire simple est défini par une équation de la forme :
+\[ \forall i \in \{1, \dots, n\} \quad y_i = \beta_1 + \beta_2 x_i + \varepsilon_i \]
+
+Les quantités $\varepsilon_i$ viennent du fait que les points ne sont jamais parfaitement alignés sur une droite. On les appelle les erreurs (ou bruits) et elles sont supposées aléatoires. Pour pouvoir dire des choses pertinentes sur ce modèle, il faut néanmoins imposer des hypothèses les concernant. Voici celles que nous ferons dans un premier temps :
+
+**(H) Hypothèses sur les erreurs :**
+
+*   **(H1)** : $\mathbb{E}[\varepsilon_i] = 0$ pour tout indice $i$
+*   **(H2)** : $\text{Cov}(\varepsilon_i, \varepsilon_j) = \delta_{ij} \sigma^2$ pour tout couple $(i, j)$
+
+Les erreurs sont donc supposées centrées, de même variance (homoscédasticité) et non corrélées entre elles ($\delta_{ij}$ est le symbole de Kronecker, i.e. $\delta_{ij} = 1$ si $i = j$, $\delta_{ij} = 0$ si $i \neq j$).
+
+Notons $\hat{y}_i = \hat{\beta}_1 + \hat{\beta}_2 x_i$ l'ordonnée du point de la droite des moindres carrés d'abscisse $x_i$, ou valeur ajustée.
+
+# Critère de qualité #
+ 
+ Le critère principal sera le coefficient de détermination $R^2$.
+ 
+Le coefficient de détermination $R^2$ est défini par :
+\[
+R^2 = \frac{SCE}{SCT} = \frac{\|\hat{Y} - \bar{y}\|^2}{\|Y - \bar{y}\|^2} = 1 - \frac{\|\hat{\varepsilon}\|^2}{\|Y - \bar{y}\|^2} = 1 - \frac{SCR}{SCT}.
+\]
+
+On voit sur la figure 1.3 que $R^2$ correspond au cosinus carré de l'angle $\theta$. De façon schématique, on peut différencier les cas suivants :
+
+\begin{itemize}
+    \item \textbf{Si $R^2 = 1$} : le modèle explique tout, c'est-à-dire que $y_i = \beta_1 + \beta_2 x_i$ pour tout $i$ : les points de l'échantillon sont parfaitement alignés sur la droite des moindres carrés ;
+    \item \textbf{Si $R^2 = 0$} : cela veut dire que $\sum (\hat{y}_i - \bar{y})^2 = 0$, donc $\hat{y}_i = \bar{y}$ pour tout $i$. Le modèle de régression linéaire est inadapté puisqu'on ne modélise rien de mieux que la moyenne ;
+    \item \textbf{Si $R^2$ est proche de zéro} : le modèle de régression linéaire est inadapté, la variable $x$ n'explique pas bien la variable réponse $y$ (du moins pas de façon affine.
+
+De façon générale, l'interprétation est la suivante : le modèle de régression linéaire permet d'expliquer $100 \times R^2 \%$ de la variance totale des données.
+
+
+
+# $ offplan_orientation = $ beta_1 + beta_2 * f #
+
+```{r}
+model_simple <- lm(offplan_orientation ~ f, data = train_data)
+summary_model <- summary(model_simple)
+print(summary_model)
+```
+```{r}
+
+```
+
+
+```{r}
+# Extraction du R-squared
+r2 <- summary_model$r.squared
+cat("Le coefficient de détermination (R2) est de :", round(r2, 4), "\n")
+
+# Extraction de la p-value de la pente (significativité)
+p_val <- summary_model$coefficients[2, 4]
+cat("La p-value est de :", p_val, "\n")
+```
+
+
+```{r}
+residus_reg_1 <- train_df$offplan_orientation - fitted(model_simple)
+residus_reg_1
+hist(residus_reg_1, xlab = "f", ylab = "densité", main = "distribution des residus", breaks= 20)
+mean(residus_reg_1)
+curve(dnorm(x, mean=mean(residus_reg_1), sd=sd(residus_reg_1)), 
+      add=TRUE, col="red", lwd=2)
+mean_residu <- mean(residus_reg_1)
+cat("La moyenne des résidus est :", mean_residu)
+```
+
+
+```{r}
+confint(model_simple, level = 0.95)
+```
+
+
+
+```{r}
+# 1. On récupère automatiquement les noms des colonnes à partir de vos dataframes
+noms_entrees <- colnames(X_train)
+noms_sorties <- colnames(Y_train)
+
+# 2. Double boucle pour traiter chaque paire (Entrée ~ Sortie)
+for (entree in noms_entrees) {
+  for (sortie in noms_sorties) {
+    
+    # Séparation visuelle dans la console
+    cat("\n", paste(rep("=", 60), collapse = ""), "\n")
+    cat("MODÈLE SIMPLE :", entree, "en fonction de", sortie, "\n")
+    cat(paste(rep("=", 60), collapse = ""), "\n")
+    
+    # Création dynamique de la formule (ex: offplan_orientation ~ f)
+    formule <- as.formula(paste(entree, "~", sortie))
+    
+    # --- RÉGRESSION ET RÉSUMÉ ---
+    model_simpl <- lm(formule, data = train_data)
+    summary_model <- summary(model_simple)
+    print(summary_model)
+    
+    # Extraction du R-squared
+    r2 <- summary_model$r.squared
+    cat("\nLe coefficient de détermination (R2) est de :", round(r2, 4), "\n")
+    
+    # Extraction de la p-value de la pente (significativité)
+    if(nrow(summary_model$coefficients) > 1) {
+      p_val <- summary_model$coefficients[2, 4]
+      cat("La p-value est de :", p_val, "\n")
+    }
+    
+    # --- ANALYSE DES RÉSIDUS ---
+    # Calcul des résidus (Valeur réelle - Valeur prédite)
+    residus_reg <- train_data[[entree]] - fitted(model_simpl)
+    
+    # Moyenne des résidus
+    mean_residu <- mean(residus_reg)
+    cat("La moyenne des résidus est :", mean_residu, "\n")
+    
+    # Affichage de l'histogramme avec courbe de densité normale
+    hist(residus_reg, 
+         xlab = paste("Résidus (", entree, ")"), 
+         ylab = "densité", 
+         main = paste("Distribution des résidus\n", entree, "~", sortie), 
+         breaks = 20, 
+         prob = TRUE, 
+         col = "lightblue")
+    
+    # Ajout de la courbe normale théorique en rouge
+    curve(dnorm(x, mean=mean(residus_reg), sd=sd(residus_reg)), 
+          add=TRUE, col="red", lwd=2)
+    
+    # --- INTERVALLES DE CONFIANCE ---
+    cat("Intervalles de confiance (95%) :\n")
+    print(confint(model_simpl, level = 0.95))
+    
+    cat("\n")
+  }
+}
+```
+
+
+
+## 2.Regression Linéaire multiple ##
+
+
+Un modèle de régression linéaire est défini par une équation de la forme :
+\[ Y = X\beta + \varepsilon \]
+où :
+\begin{itemize}
+    \item $Y$ est un vecteur aléatoire de dimension $n$,
+    \item $X$ est une matrice de taille $n \times p$ connue, appelée matrice du plan d'expérience,
+    \item $\beta$ est le vecteur de dimension $p$ des paramètres inconnus du modèle,
+    \item $\varepsilon$ est le vecteur de dimension $n$ des erreurs.
+\end{itemize}
+
+Les hypothèses concernant le modèle sont :
+\begin{itemize}
+    \item[\textbf{(H)}] 
+    \begin{itemize}
+        \item[\textbf{(H1)}] : $\text{rg}(X) = p$
+        \item[\textbf{(H2)}] : $\mathbb{E}[\varepsilon] = 0, \quad \text{Var}(\varepsilon) = \sigma^2 I_n$
+    \end{itemize}
+\end{itemize}
+
+L'hypothèse \textbf{(H2)} signifie que les erreurs sont centrées, de même variance (homoscédasticité) et non corrélées entre elles ($I_n$ désigne la matrice identité de taille $n$).
+
+
+
+### Critères de qualité de la régression linéaire multiple
+
+Pour évaluer la qualité d'un modèle de régression multiple et comparer plusieurs modèles entre eux, plusieurs critères statistiques sont utilisés :
+
+#### 1. Le Coefficient de détermination ajusté ($R^2_{adj}$)
+Contrairement au $R^2$ classique qui augmente artificiellement à chaque fois qu'on ajoute une variable (même inutile), le $R^2$ ajusté pénalise l'ajout de variables non informatives. Il est défini par :
+\[
+R^2_{adj} = 1 - (1 - R^2) \frac{n-1}{n-p-1}
+\]
+où $n$ est le nombre d'observations et $p$ le nombre de variables explicatives. Plus il est proche de $1$, meilleure est la qualité prédictive du modèle.
+
+#### 2. Le test de significativité globale (Test $F$ de Fisher)
+Il permet de tester si l'ensemble des variables explicatives apporte de l'information par rapport à un modèle réduit à la moyenne.
+*   **Hypothèse nulle $H_0$** : $\beta_1 = \beta_2 = \dots = \beta_p = 0$
+*   **Décision** : Si la $p\text{-value}$ associée au test $F$ est inférieure au seuil (généralement $0.05$), on rejette $H_0$. Le modèle global est alors considéré comme statistiquement valide.
+
+#### 3. Le test de significativité individuelle (Test $t$ de Student)
+Pour chaque variable $X_j$, on teste si son apport est significatif en présence des autres variables du modèle.
+*   **Hypothèse nulle $H_0$** : $\beta_j = 0$
+*   **Décision** : Si la $p\text{-value}$ de la variable est inférieure à $0.05$, la variable est jugée statistiquement significative.
+
+#### 4. Les critères d'information (AIC et BIC)
+Ils permettent de sélectionner le "meilleur" modèle en faisant un compromis entre la qualité de l'ajustement et la complexité du modèle (nombre de paramètres).
+\[
+\text{AIC} = n \ln\left(\frac{SCR}{n}\right) + 2k \quad \text{et} \quad \text{BIC} = n \ln\left(\frac{SCR}{n}\right) + k \ln(n)
+\]
+où $k = p+1$ est le nombre de paramètres et $SCR$ la somme des carrés des résidus. **Le modèle avec l'AIC ou le BIC le plus faible est le meilleur.**
+
+#### 5. Facteur d'inflation de la variance (VIF)
+En régression multiple, la colinéarité entre les variables explicatives (lorsque deux variables $X$ donnent la même information) rend les estimations instables. On la mesure avec le VIF pour chaque variable $j$ :
+\[
+\text{VIF}_j = \frac{1}{1 - R_j^2}
+\]
+où $R_j^2$ est le coefficient de détermination de la régression de $X_j$ sur toutes les autres variables explicatives.
+*   $\text{VIF} < 5$ : Absence de colinéarité (idéal).
+*   $\text{VIF} > 10$ : Forte colinéarité, il est conseillé de retirer la variable redondante du modèle.
+
+```{r}
+# 1. Préparation des noms des variables
+noms_entrees <- colnames(X_train)
+noms_sorties <- colnames(Y_train)
+
+# Création de la partie droite de la formule : "h + f + pp + rw + wr"
+partie_droite <- paste(noms_sorties, collapse = " + ")
+
+# 2. Boucle pour chaque variable d'entrée (propriété physique)
+for (entree in noms_entrees) {
+  
+  cat("\n", paste(rep("=", 70), collapse = ""), "\n")
+  cat("MODÈLE MULTIPLE :", entree, "en fonction de TOUTES les sorties\n")
+  cat(paste(rep("=", 70), collapse = ""), "\n")
+  
+  # Création de la formule complète (ex: radius ~ h + f + pp + rw + wr)
+  formule_complete <- as.formula(paste(entree, "~", partie_droite))
+  
+  # --- ESTIMATION DU MODÈLE ---
+  model_mult <- lm(formule_complete, data = train_data)
+  summary_mult <- summary(model_mult)
+  print(summary_mult)
+  
+  # --- CRITÈRES DE QUALITÉ ---
+  
+  # R2 et R2 ajusté (très important en multiple)
+  r2 <- summary_mult$r.squared
+  r2_adj <- summary_mult$adj.r.squared
+  cat("\n-> R-squared (classique) :", round(r2, 4))
+  cat("\n-> R-squared ajusté     :", round(r2_adj, 4), "\n")
+  
+  # Significativité globale (Test F)
+  # Calcul de la p-value globale du modèle
+  f_stat <- summary_mult$fstatistic
+  p_val_globale <- pf(f_stat[1], f_stat[2], f_stat[3], lower.tail = FALSE)
+  cat("-> p-value globale (Test F) :", p_val_globale, "\n")
+  
+  # --- ANALYSE DES RÉSIDUS ---
+  
+  # Récupération des résidus
+  residus_mult <- residuals(model_mult)
+  
+  # Moyenne des résidus
+  cat("-> Moyenne des résidus :", mean(residus_mult), "\n")
+  
+  # Histogramme des résidus avec courbe normale
+  hist(residus_mult, 
+       xlab = paste("Résidus de", entree), 
+       ylab = "densité", 
+       main = paste("Résidus du modèle multiple pour", entree), 
+       breaks = 20, 
+       prob = TRUE, 
+       col = "lightgreen")
+  
+  # Courbe normale théorique
+  curve(dnorm(x, mean=mean(residus_mult), sd=sd(residus_mult)), 
+        add=TRUE, col="red", lwd=2)
+  
+  # --- INTERVALLES DE CONFIANCE ---
+  cat("\nIntervalles de confiance (95%) pour les coefficients :\n")
+  print(confint(model_mult, level = 0.95))
+  
+  cat("\n")
+}
+```
+
+
+
+

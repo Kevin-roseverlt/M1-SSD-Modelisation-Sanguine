@@ -124,7 +124,7 @@ ggplot(df_clean, aes(x =reduced_volume , y = h)) +
 # =====================================================================
 set.seed(123) # Pour avoir toujours la même séparation
 n_lignes <- nrow(vars_input)
-index_train <- sample(1:n_lignes, 0.8 * n_lignes) # 80% pour l'entraînement
+index_train <- sample(1:n_lignes, 0.7 * n_lignes) # 80% pour l'entraînement
 
 # Séparation des Inputs
 X_train <- vars_input[index_train, ]

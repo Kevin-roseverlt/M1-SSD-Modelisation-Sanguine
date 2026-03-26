@@ -561,7 +561,7 @@ L'ACI et le BIC sont des criters de selection de modèles qui pénalisent la com
 
 
 ```{r}
-#Factoshiny(df_clean)
+Factoshiny(df_clean)
 ```
 
 
