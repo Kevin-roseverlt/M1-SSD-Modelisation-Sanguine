@@ -1,0 +1,579 @@
+---
+title: "Probleme Direct selon 2 blocs"
+author: "KevinRoseverlt"
+date: "2026-05-10"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(Factoshiny)
+library(patchwork)
+library(FactoMineR)
+library(tidyverse)
+library(ggcorrplot)
+if(!require(lmtest)) install.packages("lmtest")
+if(!require(car)) install.packages("car")
+library(lmtest)
+library(car)
+if(!require(glmnet)) install.packages("glmnet")
+library(glmnet)
+if(!require(caret)) install.packages("caret")
+library(caret)
+library(broom)   # INDISPENSABLE pour la fonction glance()
+library(MASS) 
+```
+
+```{r}
+setwd("~/M1-SSD-Modelisation-Sanguine")
+
+```
+
+```{r}
+data <- read.csv("data/dataset.csv")
+```
+
+```{r}
+data_r <- data %>%
+  rename(
+    # --- Variables d'entrée (Inputs) ---
+    Rv  = viscosity_ratio,
+    Mc  = shear_modulus,
+    Vr  = reduced_volume,
+    ϕ = offplan_orientation,
+    Vm   = membrane_viscosity,
+    R      = radius,
+    
+    # --- Variables de sortie (Outputs) ---
+    h_max = h,
+    Rt  = wr     
+  )
+colnames(data_r)[colnames(data) == "rw"] <- "Δt"
+head(data_r)
+```
+
+```{r}
+df_clean <- read_csv("data/dataset.csv") %>%
+  dplyr::select(-Directory, -NO)
+```
+
+```{r}
+# On renomme les variables du dataframe df_clean
+d_clean <- df_clean %>%
+  rename(
+    # --- Variables d'entrée (Inputs) ---
+    Rv     = viscosity_ratio,
+    Mc    = shear_modulus,
+    Vr  = reduced_volume,
+    ϕ = offplan_orientation,
+    Vm   = membrane_viscosity,
+    R      = radius,
+    
+    # --- Variables de sortie (Outputs) ---
+    h_max = h,
+    Rt    = wr     
+  )
+colnames(d_clean)[colnames(df_clean) == "rw"] <- "Δt"
+colnames(d_clean)
+```
+
+
+
+```{r}
+# 1er groupe : commence par FULLY
+d_fully <- data_r[startsWith(as.character(data_r$Directory), "FULLY"), ]
+head(d_fully)
+# 2eme groupe : commence par SL20
+d_sl20 <- data_r[!(startsWith(as.character(data_r$Directory), "FULLY")),]
+head(d_sl20)
+
+```
+
+```{r}
+# R < 20
+Xinf20 <- d_fully[, 3:8]
+Yinf20 <- d_fully[, 9:13]
+varsinf20_input <- as.data.frame(Xinf20)
+varsinf20_output <- as.data.frame(Yinf20)
+
+# R=20
+X_20 <- d_sl20[, 3:7]
+Y_20 <- d_sl20[, 9:13]
+vars_20_input <- as.data.frame(X_20)
+vars_20_output <- as.data.frame(Y_20)
+
+```
+
+
+
+```{r}
+
+ set.seed(123)
+
+# =============================================================
+# GROUPE R < 20
+# =============================================================
+
+n_inf20     <- nrow(varsinf20_input)             # corrigé : intput -> input
+index_inf20 <- sample(1:n_inf20, 0.8 * n_inf20)
+
+# --- Inputs ---
+Xinf20_train <- varsinf20_input[index_inf20, ]
+Xinf20_test  <- varsinf20_input[-index_inf20, ]
+
+# --- Outputs complets (toutes les sorties) ---
+Yinf20_train <- varsinf20_output[index_inf20, ]
+Yinf20_test  <- varsinf20_output[-index_inf20, ]
+
+# --- Data frame complet train/test (inputs + toutes sorties) ---
+train_inf20 <- cbind(Xinf20_train, Yinf20_train)
+test_inf20  <- cbind(Xinf20_test,  Yinf20_test)
+
+# --- Data frame spécifique à f (inputs + f uniquement) ---
+# Nécessaire pour lm(f ~ .) sans inclure les autres sorties
+train_inf20_f <- cbind(Xinf20_train, f = Yinf20_train$f)
+test_inf20_f  <- cbind(Xinf20_test,  f = Yinf20_test$f)
+
+# Vérification
+cat("Colonnes train_inf20_f :", colnames(train_inf20_f), "\n")
+cat("Dimensions train       :", nrow(train_inf20_f), "x", ncol(train_inf20_f), "\n")
+cat("Dimensions test        :", nrow(test_inf20_f),  "x", ncol(test_inf20_f),  "\n")
+
+# =============================================================
+# GROUPE R = 20
+# =============================================================
+
+n_20     <- nrow(vars_20_input)                  # corrigé : intput -> input
+index_20 <- sample(1:n_20, 0.8 * n_20)
+
+# --- Inputs ---
+X20_train <- vars_20_input[index_20, ]
+X20_test  <- vars_20_input[-index_20, ]
+
+# --- Outputs complets (toutes les sorties) ---
+Y20_train <- vars_20_output[index_20, ]
+Y20_test  <- vars_20_output[-index_20, ]
+
+# --- Data frame complet train/test (inputs + toutes sorties) ---
+train_20 <- cbind(X20_train, Y20_train)
+test_20  <- cbind(X20_test,  Y20_test)
+
+# --- Data frame spécifique à f (inputs + f uniquement) ---
+train_20_f <- cbind(X20_train, f = Y20_train$f)
+test_20_f  <- cbind(X20_test,  f = Y20_test$f)
+
+# Vérification
+cat("Colonnes train_20_f :", colnames(train_20_f), "\n")
+cat("Dimensions train    :", nrow(train_20_f), "x", ncol(train_20_f), "\n")
+cat("Dimensions test     :", nrow(test_20_f),  "x", ncol(test_20_f),  "\n")
+```
+
+
+```{r}
+# =============================================================
+# REGRESSION LINEAIRE MULTIPLE ET POLYNOMIALE
+# Variable cible : f (écart de perturbation)
+# Groupes : R < 20 et R = 20
+# Sélection : AIC et BIC, direction = "both"
+# =============================================================
+
+library(MASS)
+
+# =============================================================
+# PREPARATION : data frames inputs + f uniquement
+# Evite que lm(f ~ .) inclue les autres sorties comme prédicteurs
+# =============================================================
+
+train_inf20_f <- cbind(Xinf20_train, f = Yinf20_train$f)
+test_inf20_f  <- cbind(Xinf20_test,  f = Yinf20_test$f)
+
+train_20_f    <- cbind(X20_train, f = Y20_train$f)
+test_20_f     <- cbind(X20_test,  f = Y20_test$f)
+
+# Vérification des colonnes
+cat("Colonnes train_inf20_f :", colnames(train_inf20_f), "\n")
+cat("Colonnes train_20_f    :", colnames(train_20_f),    "\n")
+
+# =============================================================
+# FONCTIONS UTILITAIRES
+# =============================================================
+
+rmse <- function(y_pred, y_obs) sqrt(mean((y_obs - y_pred)^2))
+
+extraire <- function(modele, test_df, nom) {
+  y_pred <- predict(modele, newdata = test_df)
+  data.frame(
+    Modele  = nom,
+    R2      = round(summary(modele)$r.squared,     4),
+    R2_adj  = round(summary(modele)$adj.r.squared, 4),
+    RMSE    = round(rmse(y_pred, test_df$f),        4),
+    AIC     = round(AIC(modele),                    2),
+    BIC     = round(BIC(modele),                    2),
+    Nb_vars = length(coef(modele)) - 1
+  )
+}
+
+# =============================================================
+# GROUPE R < 20
+# Inputs : Rv, Mc, Vr, ϕ, Vm
+# =============================================================
+
+# --- Modèles complets ---
+lm_multi_inf20 <- lm(f ~ ., data = train_inf20_f)
+
+lm_poly_inf20  <- lm(f ~ .^2
+                       + I(Rv^2) + I(R^2) + I(Mc^2) + I(Vr^2) + I(ϕ^2) + I(Vm^2),
+                     data = train_inf20_f)
+
+# --- Sélection AIC (k = 2) ---
+sel_aic_multi_inf20 <- stepAIC(lm_multi_inf20,
+                                direction = "both", k = 2, trace = FALSE)
+
+sel_aic_poly_inf20  <- stepAIC(lm_poly_inf20,
+                                direction = "both", k = 2, trace = FALSE)
+
+# --- Sélection BIC (k = log(n)) ---
+n_inf20 <- nrow(train_inf20_f)
+
+sel_bic_multi_inf20 <- stepAIC(lm_multi_inf20,
+                                direction = "both",
+                                k = log(n_inf20), trace = FALSE)
+
+sel_bic_poly_inf20  <- stepAIC(lm_poly_inf20,
+                                direction = "both",
+                                k = log(n_inf20), trace = FALSE)
+
+# --- Résumés ---
+summary(lm_multi_inf20)
+summary(lm_poly_inf20)
+summary(sel_aic_multi_inf20)
+summary(sel_aic_poly_inf20)
+summary(sel_bic_multi_inf20)
+summary(sel_bic_poly_inf20)
+
+# =============================================================
+# GROUPE R = 20
+# Inputs : R, Rv, Mc, Vr, ϕ, Vm
+# =============================================================
+
+# --- Modèles complets ---
+lm_multi_20 <- lm(f ~ ., data = train_20_f)
+
+lm_poly_20  <- lm(f ~ .^2
+                   + I(Rv^2) + I(Mc^2) + I(Vr^2) + I(ϕ^2) + I(Vm^2),
+                  data = train_20_f)
+
+# --- Sélection AIC (k = 2) ---
+sel_aic_multi_20 <- stepAIC(lm_multi_20,
+                             direction = "both", k = 2, trace = FALSE)
+
+sel_aic_poly_20  <- stepAIC(lm_poly_20,
+                             direction = "both", k = 2, trace = FALSE)
+
+# --- Sélection BIC (k = log(n)) ---
+n_20 <- nrow(train_20_f)
+
+sel_bic_multi_20 <- stepAIC(lm_multi_20,
+                             direction = "both",
+                             k = log(n_20), trace = FALSE)
+
+sel_bic_poly_20  <- stepAIC(lm_poly_20,
+                             direction = "both",
+                             k = log(n_20), trace = FALSE)
+
+# --- Résumés ---
+summary(lm_multi_20)
+summary(lm_poly_20)
+summary(sel_aic_multi_20)
+summary(sel_aic_poly_20)
+summary(sel_bic_multi_20)
+summary(sel_bic_poly_20)
+
+# =============================================================
+# TABLEAU COMPARATIF FINAL
+# =============================================================
+
+tableau <- rbind(
+  # R < 20
+  extraire(lm_multi_inf20,      test_inf20_f, "Multiple complet      R<20"),
+  extraire(lm_poly_inf20,       test_inf20_f, "Polynomial complet    R<20"),
+  extraire(sel_aic_multi_inf20, test_inf20_f, "AIC both — Multiple   R<20"),
+  extraire(sel_aic_poly_inf20,  test_inf20_f, "AIC both — Polynomial R<20"),
+  extraire(sel_bic_multi_inf20, test_inf20_f, "BIC both — Multiple   R<20"),
+  extraire(sel_bic_poly_inf20,  test_inf20_f, "BIC both — Polynomial R<20"),
+  # R = 20
+  extraire(lm_multi_20,         test_20_f, "Multiple complet      R=20"),
+  extraire(lm_poly_20,          test_20_f, "Polynomial complet    R=20"),
+  extraire(sel_aic_multi_20,    test_20_f, "AIC both — Multiple   R=20"),
+  extraire(sel_aic_poly_20,     test_20_f, "AIC both — Polynomial R=20"),
+  extraire(sel_bic_multi_20,    test_20_f, "BIC both — Multiple   R=20"),
+  extraire(sel_bic_poly_20,     test_20_f, "BIC both — Polynomial R=20")
+)
+
+print(tableau)
+```
+
+```{r}
+extraire_et_variables <- function(modele, test_df, nom) {
+  y_pred <- predict(modele, newdata = test_df)
+  
+  # Extraire les noms des variables (sans l'intercept)
+  v_names <- names(coef(modele))
+  vars_sel <- v_names[v_names != "(Intercept)"]
+  
+  # Créer une chaîne de caractères avec les noms des variables
+  vars_string <- paste(vars_sel, collapse = "; ")
+  
+  # Calculer les métriques
+  res <- glance(modele)
+  
+  data.frame(
+    Modele  = nom,
+    R2      = round(summary(modele)$r.squared, 4),
+    R2_adj  = round(summary(modele)$adj.r.squared, 4),
+    RMSE    = round(rmse(y_pred, test_df$f), 4),
+    AIC     = round(AIC(modele), 2),
+    BIC     = round(BIC(modele), 2),
+    Nb_vars = length(vars_sel),
+    Variables = vars_string # Nouvelle colonne ajoutée
+  )
+}
+
+
+tableau1 <- rbind(
+  # R < 20
+  
+  extraire_et_variables(sel_aic_multi_inf20, test_inf20_f, "AIC both — Multiple   R<20"),
+  extraire_et_variables(sel_aic_poly_inf20,  test_inf20_f, "AIC both — Polynomial R<20"),
+  extraire_et_variables(sel_bic_multi_inf20, test_inf20_f, "BIC both — Multiple   R<20"),
+  extraire_et_variables(sel_bic_poly_inf20,  test_inf20_f, "BIC both — Polynomial R<20")
+)
+print(tableau1)
+
+tableau2 <- rbind(  
+# R = 20
+  extraire_et_variables(sel_aic_multi_20,    test_20_f, "AIC both — Multiple   R=20"),
+  extraire_et_variables(sel_aic_poly_20,     test_20_f, "AIC both — Polynomial R=20"),
+  extraire_et_variables(sel_bic_multi_20,    test_20_f, "BIC both — Multiple   R=20"),
+  extraire_et_variables(sel_bic_poly_20,     test_20_f, "BIC both — Polynomial R=20")
+)
+
+# Affichage du tableau complet
+print(tableau2)
+```
+
+
+# GLOBAL
+
+```{r}
+X <- data[, 3:8]
+Y <- data[, 9:13]
+vars_input <- as.data.frame(X)
+vars_output <- as.data.frame(Y)
+```
+
+
+
+```{r}
+set.seed(123) # Pour avoir toujours la même séparation
+n_lignes <- nrow(vars_input)
+index_train <- sample(1:n_lignes, 0.8 * n_lignes) # 80% pour l'entraînement
+
+# Séparation des Inputs
+X_train <- vars_input[index_train, ]
+X_test  <- vars_input[-index_train, ]
+
+# Séparation des Outputs (pour garder les cibles correspondantes)
+Y_train <- vars_output[index_train, ]
+Y_test  <- vars_output[-index_train, ]
+
+# Création du data frame complet pour l'entraînement
+train_data <- cbind(X_train, Y_train)
+
+# Création du data frame complet pour le test (utile pour les prédictions plus tard)
+test_data <- cbind(X_test, Y_test)
+```
+
+
+
+```{r}
+# On utilise les X_train, Y_train, X_test et Y_test de ton partitionnement global
+train_global_f <- cbind(X_train, f = Y_train$f)
+test_global_f  <- cbind(X_test,  f = Y_test$f)
+
+# Vérification des colonnes
+cat("Colonnes train_global_f :", colnames(train_global_f), "\n")
+
+# =============================================================
+# FONCTIONS UTILITAIRES
+# =============================================================
+
+rmse <- function(y_pred, y_obs) sqrt(mean((y_obs - y_pred)^2))
+
+# Fonction extraire améliorée (inclut la liste des variables)
+extraire_et_variables <- function(modele, test_df, nom) {
+  y_pred <- predict(modele, newdata = test_df)
+  
+  # Extraire les noms des variables (sans l'intercept)
+  v_names <- names(coef(modele))
+  vars_sel <- v_names[v_names != "(Intercept)"]
+  vars_string <- paste(vars_sel, collapse = "; ")
+  
+  data.frame(
+    Modele    = nom,
+    R2        = round(summary(modele)$r.squared,     4),
+    R2_adj    = round(summary(modele)$adj.r.squared, 4),
+    RMSE_Test = round(rmse(y_pred, test_df$f),       4),
+    AIC       = round(AIC(modele),                   2),
+    BIC       = round(BIC(modele),                   2),
+    Nb_vars   = length(vars_sel),
+    Variables = vars_string
+  )
+}
+
+# =============================================================
+# MODÉLISATION GROUPE GLOBAL
+# Inputs : Rv, Mc, Vr, ϕ, Vm, R
+# =============================================================
+
+# --- Modèles complets ---
+lm_multi_global <- lm(f ~ ., data = train_global_f)
+
+lm_poly_global  <- lm(f ~ .^2 + 
+                        I(Rv^2) + I(R^2) + I(Mc^2) + I(Vr^2) + I(ϕ^2) + I(Vm^2),
+                      data = train_global_f)
+
+
+summary(lm_multi_global)
+summary(lm_poly_global)
+```
+
+
+```{r}
+# --- Sélection AIC (k = 2) ---
+cat("\n--- Sélection AIC en cours ---\n")
+sel_aic_multi_global <- stepAIC(lm_multi_global, direction = "both", k = 2, trace = FALSE)
+sel_aic_poly_global  <- stepAIC(lm_poly_global,  direction = "both", k = 2, trace = FALSE)
+
+# --- Sélection BIC (k = log(n)) ---
+cat("--- Sélection BIC en cours ---\n")
+n_global <- nrow(train_global_f)
+
+sel_bic_multi_global <- stepAIC(lm_multi_global, direction = "both", k = log(n_global), trace = FALSE)
+sel_bic_poly_global  <- stepAIC(lm_poly_global,  direction = "both", k = log(n_global), trace = FALSE)
+
+# --- Résumés des modèles optimisés ---
+cat("\n--- Résumés des modèles BIC (les plus parcimonieux) ---\n")
+summary(sel_bic_multi_global)
+summary(sel_bic_poly_global)
+
+# =============================================================
+# TABLEAU COMPARATIF FINAL (GROUPE GLOBAL)
+# =============================================================
+
+tableau_global <- rbind(
+  extraire_et_variables(lm_multi_global,      test_global_f, "Multiple complet      Global"),
+  extraire_et_variables(lm_poly_global,       test_global_f, "Polynomial complet    Global"),
+  extraire_et_variables(sel_aic_multi_global, test_global_f, "AIC both — Multiple   Global"),
+  extraire_et_variables(sel_aic_poly_global,  test_global_f, "AIC both — Polynomial Global"),
+  extraire_et_variables(sel_bic_multi_global, test_global_f, "BIC both — Multiple   Global"),
+  extraire_et_variables(sel_bic_poly_global,  test_global_f, "BIC both — Polynomial Global")
+)
+
+# Affichage du tableau de comparaison
+print(tableau_global[, 1:7]) # Affiche les métriques sans la longue liste de variables
+
+# Pour voir spécifiquement quelles variables le BIC a gardé dans le modèle polynomial global :
+cat("\nVariables conservées par le modèle Polynomial (BIC Global) :\n")
+print(tableau_global$Variables[6])
+```
+
+
+
+ 
+
+```{r}
+par(mfrow = c(1, 1)) # On remet l'affichage normal
+
+# ==========================================
+# 2. TESTS FORMELS : BREUSCH-PAGAN
+# ==========================================
+
+```
+
+
+
+```{r}
+ library(lmtest)
+
+# Ajout du paramètre "couleur_points" dans la définition de la fonction
+plot_homoscedasticite <- function(modele, titre, couleur_points) {
+  
+  # Valeurs ajustées (Y_chapeau)
+  y_hat <- fitted(modele)
+  # Résidus studentisés par validation croisée (t_i^*)
+  t_star <- rstudent(modele) 
+  
+  # Tracé du nuage de points
+  plot(y_hat, t_star, 
+       main = titre,
+       xlab = expression(Valeurs~ajustées~hat(Y)[i]), 
+       ylab = expression(Résidus~studentisés~t[i]^"*"),
+       pch = 20, 
+       col = couleur_points) # <--- La couleur personnalisée est appliquée ici
+  
+  # Ligne de référence à 0
+  abline(h = 0, col = "black", lty = 2, lwd = 2)
+  
+  # Ajout du lisseur LOESS (la courbe de tendance)
+  lines(loess.smooth(y_hat, t_star), col = "red", lwd = 2)
+}
+ # On met 3 graphiques côte à côte
+par(mfrow = c(1, 3))
+
+# 1. Modèle Global -> Bleu acier transparent
+plot_homoscedasticite(sel_bic_poly_global, 
+                      "Modèle Global", 
+                      adjustcolor("steelblue", alpha.f = 0.4))
+
+# 2. Modèle R < 20 -> Jaune moutarde / Doré transparent
+plot_homoscedasticite(sel_bic_poly_inf20, 
+                      "Modèle R < 20", 
+                      adjustcolor("gold3", alpha.f = 0.4))
+
+# 3. Modèle R = 20 -> Violet foncé transparent
+plot_homoscedasticite(sel_bic_poly_20, 
+                      "Modèle R = 20", 
+                      adjustcolor("purple4", alpha.f = 0.4))
+
+# On remet l'affichage normal
+par(mfrow = c(1, 1))
+```
+
+
+```{r}
+# --- Tests formels de Breusch-Pagan ---
+
+cat("\n--- Test de Breusch-Pagan (Global) ---\n")
+print(bptest(sel_bic_poly_global))
+
+cat("\n--- Test de Breusch-Pagan (R < 20) ---\n")
+print(bptest(sel_bic_poly_inf20))
+
+cat("\n--- Test de Breusch-Pagan (R = 20) ---\n")
+print(bptest(sel_bic_poly_20))
+```
+
+
+
+
+
+
+
+
+
+
+
