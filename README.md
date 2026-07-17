@@ -44,7 +44,6 @@ Les données utilisées ne sont pas cliniques mais issues de **simulations numé
 *   **tidyverse :** Suite d'outils incontournable (dplyr, readr) pour la manipulation et le nettoyage des données.
 *   **ggplot2 :** Création de graphiques avancés et professionnels.
 *   **FactoMineR & factoextra :** Référence (notamment en France) pour l'Analyse en Composantes Principales (ACP) et le Clustering.
-*   **caret / randomForest :** Pour la modélisation statistique (Régression) et le Machine Learning (Problème inverse).
 *   **RMarkdown / Quarto :** Pour la génération de rapports automatisés et la reproductibilité.
 *   **git / github :** Versioning et gestion collaborative du projet.
 ## ⚙️ Pipeline général
