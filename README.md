@@ -18,7 +18,7 @@ Les 2 objectifs principaux sont :
 
 | Nom | Rôle Principal |
 | :--- | :--- |
-| **Yonkeu Waya Kevin-Roseverlt Et Djosso Espérance** | Gestion des données, Analyse exploratoire & Pipeline GitHub |
+| **Yonkeu Waya Kevin-Roseverlt Et Djossou Espérance** | Gestion des données, Analyse exploratoire & Pipeline GitHub |
 | **Yonkeu Waya Kevin-Roseverlt** | Modélisation statistique & Rédaction |
 
 *(Note : Les tâches de modélisation et d'analyse seront effectuées en collaboration étroite sur l'ensemble du projet)*
